@@ -1330,7 +1330,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.28.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.29.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1756,7 +1756,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.28.1.001 · 2026-12-04 15:07 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.29.1.001 · 2026-12-04 15:14 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1818,8 +1818,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.28.1.001';
-const APP_BUILD   = '2026-12-04 15:07';
+const APP_VERSION = '1BK_V68.29.1.001';
+const APP_BUILD   = '2026-12-04 15:14';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -6567,19 +6567,9 @@ function finValHTML(d){
       '现价处近一年区间 ' + d.wk.pos.toFixed(0) + '% 位置（高 ' + finFmtYi(d.wk.high) + ' / 低 ' + finFmtYi(d.wk.low) + '）→ ' + stage +
       '，PE 分位 ' + pct1(d.pePct) + (d.wk.pos < 30 && F(d.pePct) && d.pePct < 40 ? '，价估双低，符合低位潜伏' : ''));
   } else add('⑥阶段','股价阶段（52周位置）', NA, 'K线数据不足');
-  /* ⑦ 二次数据校验 */
-  const F5 = v => v != null && isFinite(v);
-  if (F5(d.peQuoteSrc) && F5(d.pe)){
-    const diff = Math.abs(d.pe - d.peQuoteSrc) / d.peQuoteSrc * 100;
-    add('⑦校验','PE 双源一致性', diff > 5 ? WARN : OK,
-      '估值接口 ' + d.pe.toFixed(2) + ' / 行情接口 ' + d.peQuoteSrc.toFixed(2) + (diff > 5 ? '，相差 ' + diff.toFixed(1) + '%，可能有数据延迟' : '，一致'));
-  } else add('⑦校验','PE 双源一致性', INFO, '仅单源可用，无法交叉验证');
-  if (F(d.pePct) && F(d.pbPct)){
-    const gap = Math.abs(d.pePct - d.pbPct);
-    if (gap > 40) add('⑦校验','PE/PB 分位背离', WARN, 'PE 分位 ' + d.pePct.toFixed(0) + '% vs PB 分位 ' + d.pbPct.toFixed(0) + '%，背离超 40pp，注意口径差异（如利润暴增/净资产变动）');
-    else add('⑦校验','PE/PB 分位方向', OK, '分位方向基本一致（差 ' + gap.toFixed(0) + 'pp）');
-  }
-  /* ⑧ 综合结论（规则引擎） */
+  /* ⑦ 结论（v68.28.2：原「⑦校验」PE 双源一致性 / PE/PB 分位背离两行已删——
+     双源取数时点不同（估值接口日更 vs 行情接口实时）会误报延迟，分位背离只是口径差异提示，
+     均非真实财报数据，不符合真实有效原则） */
   let risk = [];
   try { risk = finRiskChecks(d); } catch(e){}
   const badN = risk.filter(r => r.status === 'bad').length;
@@ -6589,10 +6579,10 @@ function finValHTML(d){
   else if (F(d.pePct) && d.pePct < 30 && d.wk && F(d.wk.pos) && d.wk.pos < 50 && warnN === 0){ conSt = OK; con = '低位关注：估值与股价均处历史低位、暂无雷区信号'; }
   else if ((F(d.pePct) && d.pePct > 90) || (F(peg) && peg > 1.5)){ conSt = WARN; con = '高位谨慎：估值分位或 PEG 处高位' + (warnN ? '，另有 ' + warnN + ' 项警示' : ''); }
   else { conSt = INFO; con = '持有观察：暂无雷区，估值中位' + (warnN ? '（' + warnN + ' 项警示）' : ''); }
-  add('⑧结论','综合建议（规则引擎）', conSt, con + '；由真实财报数据按固定规则生成，非投资建议');
+  add('⑦结论','综合建议（规则引擎）', conSt, con + '；由真实财报数据按固定规则生成，非投资建议');
 
   let h = '';
-  h += '<div class="fin-sec">📐 估值体检<span class="fs-cnt">PE 序列按近 ' + d.histN + ' 个交易日 · 7 问</span></div>';
+  h += '<div class="fin-sec">📐 估值体检<span class="fs-cnt">PE 序列按近 ' + d.histN + ' 个交易日</span></div>';
   h += '<div class="fin-risk">';
   rows(R.filter(r => r.status !== 'na'));   /* v68.27：缺数据的行不再渲染 */
   function rows(list){
