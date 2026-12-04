@@ -271,6 +271,24 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .fin-table th{color:var(--muted);font-weight:600;font-size:11px;background:var(--panel-2)}
 .fin-table td.up{color:var(--up)} .fin-table td.down{color:var(--down)}
 .fin-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px;padding:8px 10px;background:var(--panel-2);border-radius:8px}
+/* 避雷体检（9 类排雷标准） */
+.fin-risk{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.fin-risk .fr-row{display:flex;align-items:flex-start;gap:6px;font-size:11px;line-height:1.5;padding:4px 6px;background:var(--panel-2);border-radius:7px}
+.fin-risk .fr-cat{color:var(--muted);white-space:nowrap;font-weight:600;flex-shrink:0}
+.fin-risk .fr-lab{white-space:nowrap;font-weight:600;flex-shrink:0}
+.fin-risk .fr-det{color:var(--muted);flex:1;min-width:0}
+.fin-risk .fr-badge{flex-shrink:0;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;margin-top:1px}
+.fin-risk .fr-badge.bad{background:#e5484d}
+.fin-risk .fr-badge.warn{background:#e59a0f}
+.fin-risk .fr-badge.ok{background:#15a34a}
+.fin-risk .fr-badge.na{background:#8a93a6}
+.fin-risk .fr-link{color:var(--accent);text-decoration:none;font-weight:600;white-space:nowrap}
+.fin-risk-sum{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fin-risk-sum .fr-chip{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+.fin-risk-sum .fr-chip.bad{background:rgba(229,72,77,.14);color:#e5484d}
+.fin-risk-sum .fr-chip.warn{background:rgba(229,154,15,.14);color:#c07d00}
+.fin-risk-sum .fr-chip.ok{background:rgba(21,163,74,.12);color:#15a34a}
+.fin-risk-sum .fr-chip.na{background:rgba(138,147,166,.14);color:var(--muted)}
 .fin-bar{height:7px;border-radius:4px;background:var(--line-2);overflow:hidden;margin-top:4px}
 .fin-bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
 .fin-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
@@ -1289,7 +1307,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.24.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.25.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1715,7 +1733,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.24.1.001 · 2026-12-04 14:18 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.25.1.001 · 2026-12-04 14:31 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1777,8 +1795,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.24.1.001';
-const APP_BUILD   = '2026-12-04 14:18';
+const APP_VERSION = '1BK_V68.25.1.001';
+const APP_BUILD   = '2026-12-04 14:31';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -6187,27 +6205,40 @@ async function fetchFinanceData(code){
   if (!sid) throw new Error('代码格式不支持财报查询（需 6 位 A 股代码）');
   const DC = 'https://datacenter.eastmoney.com/securities/api/data/v1/get?';
   const DW = 'https://datacenter-web.eastmoney.com/api/data/v1/get?';
-  /* 四源并行抓取，单源失败静默降级（Promise.allSettled），不让一个接口抖动毁掉整个面板 */
+  /* 六源并行抓取，单源失败静默降级（Promise.allSettled），不让一个接口抖动毁掉整个面板
+     v68.25 避雷体检：新增资产负债表（商誉/货币资金/有息负债）+ 中证登质押 + 上市日期 */
   const settled = await Promise.allSettled([
-    finFetchJSON(DC + 'reportName=RPT_F10_FINANCE_MAINFINADATA&columns=REPORT_DATE_NAME,REPORT_DATE,ROEJQ,XSMLL,TOTALOPERATEREVE,PARENTNETPROFIT,LIABILITY,TOTAL_ASSETS_PK,NETCASH_OPERATE_PK,EPSJB&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=24&source=HSF10&client=PC'),
+    finFetchJSON(DC + 'reportName=RPT_F10_FINANCE_MAINFINADATA&columns=REPORT_DATE_NAME,REPORT_DATE,ROEJQ,XSMLL,TOTALOPERATEREVE,TOTALOPERATEREVETZ,PARENTNETPROFIT,LIABILITY,TOTAL_ASSETS_PK,TOTAL_EQUITY_PK,ZCFZL,NETCASH_OPERATE_PK,NCO_NETPROFIT,INTEREST_DEBT_RATIO,INVENTORY_TR_YOY,YSZKYYSR,EPSJB&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=24&source=HSF10&client=PC'),
     finFetchJSON(DW + 'reportName=RPT_VALUEANALYSIS_DET&columns=TRADE_DATE,PE_TTM,PB_MRQ&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=1&sortColumns=TRADE_DATE&sortTypes=-1'),
     finFetchJSON(DW + 'reportName=RPT_VALUEANALYSIS_DET&columns=TRADE_DATE,PE_TTM,PB_MRQ&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=1500&sortColumns=TRADE_DATE&sortTypes=-1'),
-    finFetchJSON('https://push2.eastmoney.com/api/qt/stock/get?secid=' + sid.secid + '&fields=f57,f58,f162,f167,f116,f117'),
+    finFetchJSON('https://push2.eastmoney.com/api/qt/stock/get?secid=' + sid.secid + '&fields=f57,f58,f162,f167,f116,f117,f26'),
+    finFetchJSON(DC + 'reportName=RPT_F10_FINANCE_GBALANCE&columns=REPORT_DATE_NAME,GOODWILL,MONETARYFUNDS,SHORT_LOAN,LONG_LOAN,BOND_PAYABLE,NONCURRENT_LIAB_1YEAR,TOTAL_EQUITY,ACCOUNTS_RECE,ACCOUNTS_RECE_YOY,INVENTORY_YOY&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=1&sortColumns=REPORT_DATE&sortTypes=-1&source=HSF10&client=PC'),
+    finFetchJSON(DW + 'reportName=RPT_CSDC_LIST&columns=PLEDGE_RATIO,TRADE_DATE&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=1&sortColumns=TRADE_DATE&sortTypes=-1'),
   ]);
   const got = i => (settled[i] && settled[i].status === 'fulfilled') ? settled[i].value : null;
-  const finJ = got(0), valJ = got(1), histJ = got(2), quoteJ = got(3);
+  const finJ = got(0), valJ = got(1), histJ = got(2), quoteJ = got(3), balJ = got(4), plJ = got(5);
   if (!finJ && !valJ && !histJ) throw new Error('财报数据源均不可达，请稍后重试');
   const all = (finJ && finJ.result && finJ.result.data) || [];
-  const annual = all.filter(r => /年报/.test(String(r.REPORT_DATE_NAME || ''))).slice(0, 4);
+  const annual = all.filter(r => /年报/.test(String(r.REPORT_DATE_NAME || ''))).slice(0, 5);
   const latest = all[0] || null;
   const vd = (valJ && valJ.result && valJ.result.data && valJ.result.data[0]) || {};
   const hist = (histJ && histJ.result && histJ.result.data) || [];
   const qd = (quoteJ && quoteJ.data) || {};
+  const bal = (balJ && balJ.result && balJ.result.data && balJ.result.data[0]) || null;
+  const plg = (plJ && plJ.result && plJ.result.data && plJ.result.data[0]) || null;
   const peNow = isFinite(vd.PE_TTM) && vd.PE_TTM > 0 ? vd.PE_TTM : (isFinite(qd.f162) && qd.f162 > 0 ? qd.f162 / 100 : NaN);
   const pbNow = isFinite(vd.PB_MRQ) && vd.PB_MRQ > 0 ? vd.PB_MRQ : (isFinite(qd.f167) && qd.f167 > 0 ? qd.f167 / 100 : NaN);
+  /* 上市年限（f26 = 上市日期 yyyymmdd） */
+  let listYears = NaN;
+  const ld = String(qd.f26 || '');
+  if (/^\d{8}$/.test(ld)){
+    const t = new Date(+ld.slice(0,4), +ld.slice(4,6)-1, +ld.slice(6,8));
+    listYears = (Date.now() - t.getTime()) / (365.25*24*3600*1000);
+  }
   return {
     name: qd.f58 || '', code,
-    latest, annual,
+    latest, annual, bal, pledgeRatio: (plg && isFinite(plg.PLEDGE_RATIO)) ? plg.PLEDGE_RATIO : NaN, pledgeDate: (plg && plg.TRADE_DATE) || '',
+    listYears,
     pe: peNow, pb: pbNow,
     pePct: finPctile(hist.map(x => x.PE_TTM), peNow),
     pbPct: finPctile(hist.map(x => x.PB_MRQ), pbNow),
@@ -6247,6 +6278,8 @@ function renderFinanceHTML(d){
     });
     h += '</tbody></table>';
   } else { h += '<div class="fin-empty">未取到年报数据</div>'; }
+  /* ⚑ 避雷体检：9 类排雷标准逐项判定（v68.25） */
+  try { h += finRiskHTML(d); } catch(e){}
   const lossYears = annual.filter(r => isFinite(r.PARENTNETPROFIT) && r.PARENTNETPROFIT < 0).length;
   h += '<div class="fin-note">' +
     '① 近三年是否亏损：<b>' + (lossYears ? lossYears + ' 个年报亏损' : '未发现年报亏损') + '</b>　' +
@@ -6255,6 +6288,138 @@ function renderFinanceHTML(d){
     '数据源：东方财富 F10 / 数据中心，全部为公开财报真实数字；红涨绿跌仅表示同比上期方向，不构成投资建议。<br>' +
     '提示：估值分位按近 ' + d.histN + ' 个交易日的 PE/PB 序列计算，分位越低代表越低于历史多数时间。' +
     '</div>';
+  return h;
+}
+/* ============ 避雷体检（v68.25）：按 9 类排雷标准逐项判定 ============
+   状态：bad=雷区 / warn=警示 / ok=通过 / na=需人工核查（无可靠免费数据源）。
+   阈值来自用户避雷模板：净利5年合计<0、连续5年下滑、净资产<0、现金流连续3年负、
+   负债率 50%/70% 警戒、有息负债/净资产>70%、商誉/净资产>30%、质押>50%、PE>100 等。 */
+function finRiskChecks(d){
+  const OK='ok', WARN='warn', BAD='bad', NA='na';
+  const R = [];
+  const add = (cat,label,status,detail) => R.push({cat,label,status,detail});
+  const F = v => v != null && isFinite(v);   /* API 空值为 null，isFinite(null)=true 的陷阱必须挡掉 */
+  const annual = (d.annual || []);
+  const a0 = annual[0] || {};
+  const bal = d.bal || {};
+  const n3 = v => finFmtYi(v);
+  const sumF = arr => arr.reduce((s,v)=>s+((v != null && isFinite(v))?v:0),0);
+  const eq = (F(bal.TOTAL_EQUITY) && bal.TOTAL_EQUITY) ? bal.TOTAL_EQUITY
+           : (F(a0.TOTAL_EQUITY_PK) ? a0.TOTAL_EQUITY_PK : NaN);
+  const debts = sumF([bal.SHORT_LOAN, bal.LONG_LOAN, bal.BOND_PAYABLE, bal.NONCURRENT_LIAB_1YEAR]);
+  const hasIdb = debts > 0;
+
+  /* ① 盈利质量与现金流 */
+  if (annual.length >= 5){
+    const s5 = sumF(annual.slice(0,5).map(r=>r.PARENTNETPROFIT));
+    add('①盈利','近5年净利润合计', s5 < 0 ? BAD : OK, '合计 ' + n3(s5) + '（<0 触雷）');
+  } else add('①盈利','近5年净利润合计', NA, '年报数据不足5期（现有 ' + annual.length + ' 期）');
+  let dec = 0;
+  for (let i = 1; i < annual.length; i++){
+    const b = annual[i-1].PARENTNETPROFIT, a = annual[i].PARENTNETPROFIT;   /* b=较新年，a=较旧年 */
+    if (F(a) && F(b) && b < a) dec++; else break;   /* 新年报 < 旧年报 = 下滑 */
+  }
+  if (dec >= 2) add('①盈利','净利润连续下滑', dec >= 4 ? BAD : WARN, '连续 ' + dec + ' 年下滑（≥5年触雷）');
+  else if (annual.length >= 2) add('①盈利','净利润连续下滑', OK, '未连续下滑');
+  if (F(a0.TOTAL_EQUITY_PK)) add('①盈利','净资产是否为负', a0.TOTAL_EQUITY_PK < 0 ? BAD : OK, n3(a0.TOTAL_EQUITY_PK) + '（' + (a0.REPORT_DATE_NAME||'最新') + '）');
+  let negCf = 0;
+  for (const r of annual){ if (F(r.NETCASH_OPERATE_PK) && r.NETCASH_OPERATE_PK < 0) negCf++; else break; }
+  if (negCf >= 1) add('①盈利','经营现金流连续为负', negCf >= 3 ? BAD : WARN, '连续 ' + negCf + ' 个年报为负（≥3年触雷）');
+  else if (annual.length) add('①盈利','经营现金流连续为负', OK, '近' + Math.min(annual.length,3) + '年年报均为正');
+  if (F(a0.PARENTNETPROFIT) && F(a0.NETCASH_OPERATE_PK) && a0.PARENTNETPROFIT > 0 && a0.NETCASH_OPERATE_PK < 0)
+    add('①盈利','账面盈利但兜里没钱', BAD, '净利 +' + n3(a0.PARENTNETPROFIT) + ' 而经营现金流 ' + n3(a0.NETCASH_OPERATE_PK) + '，虚实脱节');
+  const nps = annual.slice(0,3).map(r=>r.NCO_NETPROFIT).filter(F);
+  if (nps.length >= 2){
+    const avg = sumF(nps)/nps.length;
+    add('①盈利','净现比（现金流/净利润）', avg < 50 ? WARN : OK, '近三年均值 ' + avg.toFixed(0) + '%（长期<50% 存疑）');
+  }
+
+  /* ② 负债结构 */
+  const dr = F(a0.ZCFZL) ? a0.ZCFZL
+    : (F(a0.LIABILITY) && F(a0.TOTAL_ASSETS_PK) && a0.TOTAL_ASSETS_PK > 0 ? a0.LIABILITY/a0.TOTAL_ASSETS_PK*100 : NaN);
+  if (F(dr)) add('②负债','资产负债率', dr > 70 ? BAD : (dr > 50 ? WARN : OK), dr.toFixed(1) + '%（>70% 危险 / >50% 警戒）');
+  if (hasIdb && F(eq) && eq > 0){
+    const idbEq = debts / eq * 100;
+    add('②负债','有息负债/净资产', idbEq > 70 ? BAD : (idbEq > 30 ? WARN : OK), idbEq.toFixed(1) + '%（>70% 危险）');
+  } else add('②负债','有息负债/净资产', OK, '无有息负债或未取到资产负债表');
+
+  /* ③ 毛利率与商誉 */
+  if (annual.length >= 4){
+    const g = annual.slice(0,4).map(r=>r.XSMLL);
+    const down3 = g.every(v => F(v)) && g[0]<g[1] && g[1]<g[2] && g[2]<g[3];
+    add('③毛利商誉','毛利率连续3年下滑', down3 ? WARN : OK, down3 ? g.map(v=>v.toFixed(1)+'%').join('→') : '未连续下滑');
+  }
+  const gw = F(bal.GOODWILL) ? bal.GOODWILL : 0;
+  if (F(eq) && eq > 0){
+    const gwEq = gw / eq * 100;
+    add('③毛利商誉','商誉/净资产', gwEq > 30 ? BAD : (gwEq > 10 ? WARN : OK), gw > 0 ? (gwEq.toFixed(1) + '%（>30% 触雷）') : '无商誉或极低');
+  }
+
+  /* ④ 股东行为 */
+  if (F(d.pledgeRatio)) add('④股东','大股东质押比例', d.pledgeRatio > 50 ? BAD : (d.pledgeRatio > 20 ? WARN : OK), d.pledgeRatio.toFixed(1) + '%（' + String(d.pledgeDate||'').slice(0,10) + '，>50% 触雷）');
+  else add('④股东','大股东质押比例', OK, '中证登无质押记录或未取到');
+  add('④股东','大股东/高管减持·离职·资金占用', NA, '无免费直连数据源，需人工查');
+  /* ⑤ 监管 */
+  add('⑤监管','问询·立案调查·处罚·谴责', NA, '无免费直连数据源，需人工查');
+  /* ⑥ 上市年限与实控人 */
+  if (F(d.listYears)) add('⑥上市','上市年限', d.listYears < 5 ? WARN : OK, '上市约 ' + d.listYears.toFixed(1) + ' 年（不足5年历史数据少）');
+  add('⑥上市','实控人变更（近5年>2次）', NA, '无免费直连数据源，需人工查');
+  /* ⑦ 估值 */
+  if (F(d.pe)){
+    const peSt = d.pe > 100 ? BAD : (F(d.pePct) && d.pePct > 90 ? WARN : OK);
+    add('⑦估值','PE（TTM）', peSt, d.pe.toFixed(1) + ' 倍，历史分位 ' + finNum(d.pePct,1) + '%（>100倍触雷 / 分位>90% 警示）');
+  }
+  /* ⑧ 应收与存货异动（增速远超营收） */
+  const revYoY = F(a0.TOTALOPERATEREVETZ) ? a0.TOTALOPERATEREVETZ : NaN;
+  const recvYoY = F(bal.ACCOUNTS_RECE_YOY) ? bal.ACCOUNTS_RECE_YOY : NaN;
+  if (F(recvYoY) && F(revYoY)){
+    const diff = recvYoY - revYoY;
+    add('⑧异动','应收账款增速 vs 营收', diff > 20 ? WARN : OK, '应收 +' + recvYoY.toFixed(1) + '% / 营收 +' + revYoY.toFixed(1) + '%（超营收20pp 警示）');
+  } else add('⑧异动','应收账款增速 vs 营收', OK, '应收为零或无同比数据');
+  const invYoY = F(bal.INVENTORY_YOY) ? bal.INVENTORY_YOY : (F(a0.INVENTORY_TR_YOY) ? a0.INVENTORY_TR_YOY : NaN);
+  if (F(invYoY) && F(revYoY)){
+    const diff = invYoY - revYoY;
+    add('⑧异动','存货增速 vs 营收', diff > 20 ? WARN : OK, '存货 +' + invYoY.toFixed(1) + '% / 营收 +' + revYoY.toFixed(1) + '%（超营收20pp 警示）');
+  }
+  /* ⑨ 存贷矛盾 */
+  const cash = F(bal.MONETARYFUNDS) ? bal.MONETARYFUNDS : NaN;
+  if (hasIdb && F(cash) && F(eq) && eq > 0){
+    const idbEq = debts / eq * 100;
+    const dual = cash > debts && idbEq > 30;
+    add('⑨存贷','存贷双高嫌疑', dual ? WARN : OK, '货币资金 ' + n3(cash) + ' / 有息负债 ' + n3(debts) + (dual ? '，资金充裕却高额付息，需甄别' : '，无矛盾'));
+  } else add('⑨存贷','存贷双高嫌疑', OK, '无有息负债，不适用');
+
+  return R;
+}
+function finFmtYi(v){
+  if (!isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a >= 1e8) return (v/1e8).toFixed(2) + '亿';
+  if (a >= 1e4) return (v/1e4).toFixed(1) + '万';
+  return Number(v).toFixed(0);
+}
+function finRiskHTML(d){
+  const rows = finRiskChecks(d);
+  const cnt = { bad:0, warn:0, ok:0, na:0 };
+  rows.forEach(r => cnt[r.status]++);
+  const ST = { bad:['雷','雷区'], warn:['警','警示'], ok:['过','通过'], na:['查','需人工'] };
+  let h = '';
+  h += '<div class="fin-sec">⚑ 避雷体检（9 类排雷标准，数据源：东财 F10 / 中证登）</div>';
+  h += '<div class="fin-risk-sum">' +
+    (cnt.bad ? '<span class="fr-chip bad">☠ 雷区 ' + cnt.bad + '</span>' : '') +
+    (cnt.warn ? '<span class="fr-chip warn">⚠ 警示 ' + cnt.warn + '</span>' : '') +
+    '<span class="fr-chip ok">✓ 通过 ' + cnt.ok + '</span>' +
+    '<span class="fr-chip na">— 需人工 ' + cnt.na + '</span></div>';
+  h += '<div class="fin-risk">';
+  rows.forEach(r => {
+    const [ic] = ST[r.status];
+    const manual = r.status === 'na' ? ' <a class="fr-link" target="_blank" rel="noopener noreferrer" href="https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code=' + d.code + '#/gdyj">东财F10 ↗</a>' : '';
+    h += '<div class="fr-row"><span class="fr-badge ' + r.status + '">' + ic + '</span>' +
+      '<span class="fr-cat">' + esc(r.cat) + '</span>' +
+      '<span class="fr-lab">' + esc(r.label) + '</span>' +
+      '<span class="fr-det">' + esc(r.detail) + manual + '</span></div>';
+  });
+  h += '</div>';
   return h;
 }
 function numCls(v){ return isFinite(v) ? (v>0?'up':(v<0?'down':'')) : ''; }
