@@ -257,41 +257,63 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .watch-cats .wc:hover{color:var(--text);border-color:#c9d2e3}
 .watch-cats .wc.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(181,86,58,.26)}
 .watch-cats .wc.active b{background:rgba(255,255,255,.22);color:#fff}
-/* 财报数据面板 */
-.fin-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:14px}
-.fin-kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+/* 财报数据面板（v68.27 美化：打分 hero 卡 + 表格卡片化 + 检查行状态色条） */
+.fin-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:4px}
+.fin-kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;transition:.15s}
+.fin-kpi:hover{border-color:var(--accent-2)}
 .fin-kpi .k{font-size:11px;color:var(--muted);line-height:1.4}
 .fin-kpi .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:3px}
 .fin-kpi .v.up{color:var(--up)} .fin-kpi .v.down{color:var(--down)}
 .fin-kpi .s{font-size:10px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
-.fin-sec{font-size:13px;font-weight:600;margin:14px 0 7px;padding-left:8px;border-left:3px solid var(--accent)}
+/* 综合打分 hero 卡：左侧大分数 + 右侧五维分项条 */
+.fin-hero{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(181,86,58,.08),rgba(201,136,46,.07) 60%,transparent);
+  border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0 14px}
+.fin-hero .fh-l{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:112px;padding-right:14px;border-right:1px dashed var(--line)}
+.fin-hero .fh-num{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-1px}
+.fin-hero .fh-num.A{color:#15a34a} .fin-hero .fh-num.B{color:#3d7fc9} .fin-hero .fh-num.C{color:#e59a0f} .fin-hero .fh-num.D{color:#e5484d}
+.fin-hero .fh-grade{font-size:12px;font-weight:700;margin-top:6px;white-space:nowrap}
+.fin-hero .fh-warn{font-size:10px;color:#c2693a;margin-top:4px;font-weight:600;white-space:nowrap}
+.fin-hero .fh-r{flex:1;min-width:210px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.fsp{display:flex;align-items:center;gap:8px;font-size:11px}
+.fsp .n{width:34px;color:var(--muted);font-weight:600;flex-shrink:0;text-align:right}
+.fsp .fin-bar{flex:1;margin-top:0}
+.fsp .v{width:44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;flex-shrink:0}
+.fin-sec{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:16px 0 8px;padding:0 10px;height:30px;
+  background:linear-gradient(90deg,var(--accent-soft),transparent 70%);border-left:3px solid var(--accent);border-radius:0 8px 8px 0}
+.fin-sec .fs-cnt{font-size:10px;font-weight:700;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);padding:1px 7px;border-radius:999px}
+.fin-table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:2px 6px;overflow-x:auto;margin-top:2px}
 .fin-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
-.fin-table th,.fin-table td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.fin-table th,.fin-table td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
 .fin-table th:first-child,.fin-table td:first-child{text-align:left}
 .fin-table th{color:var(--muted);font-weight:600;font-size:11px;background:var(--panel-2)}
+.fin-table tbody tr:last-child td{border-bottom:none}
+.fin-table tbody tr:nth-child(even){background:rgba(240,232,216,.4)}
 .fin-table td.up{color:var(--up)} .fin-table td.down{color:var(--down)}
-.fin-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px;padding:8px 10px;background:var(--panel-2);border-radius:8px}
-/* 避雷体检（9 类排雷标准） */
-.fin-risk{display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.fin-risk .fr-row{display:flex;align-items:flex-start;gap:6px;font-size:11px;line-height:1.5;padding:4px 6px;background:var(--panel-2);border-radius:7px}
-.fin-risk .fr-cat{color:var(--muted);white-space:nowrap;font-weight:600;flex-shrink:0}
+.fin-note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px;padding:9px 12px;background:var(--panel-2);border-radius:8px}
+/* 避雷 / 估值体检行 */
+.fin-risk{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.fin-risk .fr-row{display:flex;align-items:flex-start;gap:7px;font-size:11px;line-height:1.55;padding:6px 9px;
+  background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line-2);border-radius:7px}
+.fin-risk .fr-row.bad{border-left-color:#e5484d;background:rgba(229,72,77,.05)}
+.fin-risk .fr-row.warn{border-left-color:#e59a0f;background:rgba(229,154,15,.05)}
+.fin-risk .fr-row.ok{border-left-color:#15a34a}
+.fin-risk .fr-row.info{border-left-color:#5b7fb9}
+.fin-risk .fr-cat{color:var(--accent);white-space:nowrap;font-weight:700;flex-shrink:0}
 .fin-risk .fr-lab{white-space:nowrap;font-weight:600;flex-shrink:0}
 .fin-risk .fr-det{color:var(--muted);flex:1;min-width:0}
 .fin-risk .fr-badge{flex-shrink:0;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;margin-top:1px}
 .fin-risk .fr-badge.bad{background:#e5484d}
 .fin-risk .fr-badge.warn{background:#e59a0f}
 .fin-risk .fr-badge.ok{background:#15a34a}
-.fin-risk .fr-badge.na{background:#8a93a6}
 .fin-risk .fr-badge.info{background:#5b7fb9}
-.fin-risk .fr-link{color:var(--accent);text-decoration:none;font-weight:600;white-space:nowrap}
-.fin-risk-sum{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fin-risk-sum{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
 .fin-risk-sum .fr-chip{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
 .fin-risk-sum .fr-chip.bad{background:rgba(229,72,77,.14);color:#e5484d}
 .fin-risk-sum .fr-chip.warn{background:rgba(229,154,15,.14);color:#c07d00}
 .fin-risk-sum .fr-chip.ok{background:rgba(21,163,74,.12);color:#15a34a}
-.fin-risk-sum .fr-chip.na{background:rgba(138,147,166,.14);color:var(--muted)}
 .fin-bar{height:7px;border-radius:4px;background:var(--line-2);overflow:hidden;margin-top:4px}
-.fin-bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.fin-bar i{display:block;height:100%;border-radius:4px;background:var(--accent);transition:width .4s}
 .fin-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
 /* 盯盘看板标题后的「情绪」外链按钮（新标签打开情绪周期站） */
 .mood-link{display:inline-block;margin-left:9px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;
@@ -1308,7 +1330,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.26.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.27.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1734,7 +1756,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.26.1.001 · 2026-12-04 14:41 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.27.1.001 · 2026-12-04 14:54 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1796,8 +1818,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.26.1.001';
-const APP_BUILD   = '2026-12-04 14:41';
+const APP_VERSION = '1BK_V68.27.1.001';
+const APP_BUILD   = '2026-12-04 14:54';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -6287,7 +6309,9 @@ function renderFinanceHTML(d){
   /* 近三年年报：最新在前，趋势判断以上一年为基准 */
   const a0 = annual[0] || {}, a1 = annual[1] || {}, a2 = annual[2] || {};
   const roeCls = finTrendCls(a0.ROEJQ, a1.ROEJQ), gmCls = finTrendCls(a0.XSMLL, a1.XSMLL);
+  /* 🎯 综合打分：五维（盈利/安全/雷区/估值/位置）0~100 分 + ABCD 等级，置顶展示（v68.27） */
   let h = '';
+  try { h += finScoreHTML(d); } catch(e){}
   h += '<div class="fin-kpis">';
   h += '<div class="fin-kpi"><div class="k">PE（TTM）</div><div class="v">' + num(d.pe) + '</div><div class="s">历史分位 ' + num(d.pePct,1) + '%（' + d.histN + '期）</div><div class="fin-bar"><i style="width:' + (isFinite(d.pePct) ? Math.max(2,Math.min(100,d.pePct)) : 0) + '%"></i></div></div>';
   h += '<div class="fin-kpi"><div class="k">PB（市净率）</div><div class="v">' + num(d.pb) + '</div><div class="s">历史分位 ' + num(d.pbPct,1) + '%</div><div class="fin-bar"><i style="width:' + (isFinite(d.pbPct) ? Math.max(2,Math.min(100,d.pbPct)) : 0) + '%"></i></div></div>';
@@ -6296,9 +6320,9 @@ function renderFinanceHTML(d){
   h += '<div class="fin-kpi"><div class="k">资产负债率（最新）</div><div class="v">' + num((isFinite(latest.LIABILITY) && isFinite(latest.TOTAL_ASSETS_PK) && latest.TOTAL_ASSETS_PK>0) ? latest.LIABILITY/latest.TOTAL_ASSETS_PK*100 : NaN) + '%</div><div class="s">负债 ' + n3(latest.LIABILITY) + '</div></div>';
   h += '<div class="fin-kpi"><div class="k">经营现金流（最新）</div><div class="v ' + (isFinite(latest.NETCASH_OPERATE_PK) ? (latest.NETCASH_OPERATE_PK>0?'up':'down') : '') + '">' + (isFinite(latest.NETCASH_OPERATE_PK) ? n3(latest.NETCASH_OPERATE_PK) : '—') + '</div><div class="s">' + (isFinite(latest.NETCASH_OPERATE_PK) && latest.NETCASH_OPERATE_PK<0 ? '为负 · 利润未到账' : '为正 · 利润到账') + '</div></div>';
   h += '</div>';
-  h += '<div class="fin-sec">近三年年报走势（年报口径，避免季度累计不可比）</div>';
+  h += '<div class="fin-sec">📈 近三年年报走势<span class="fs-cnt">年报口径 · 避免季度累计不可比</span></div>';
   if (annual.length){
-    h += '<table class="fin-table"><thead><tr><th>报告期</th><th>ROE</th><th>毛利率</th><th>营收</th><th>归母净利</th><th>资产负债率</th><th>经营现金流</th></tr></thead><tbody>';
+    h += '<div class="fin-table-wrap"><table class="fin-table"><thead><tr><th>报告期</th><th>ROE</th><th>毛利率</th><th>营收</th><th>归母净利</th><th>资产负债率</th><th>经营现金流</th></tr></thead><tbody>';
     annual.forEach(r => {
       const dr = (isFinite(r.LIABILITY) && isFinite(r.TOTAL_ASSETS_PK) && r.TOTAL_ASSETS_PK>0) ? r.LIABILITY/r.TOTAL_ASSETS_PK*100 : NaN;
       h += '<tr><td>' + esc(r.REPORT_DATE_NAME || '—') + '</td>' +
@@ -6309,7 +6333,7 @@ function renderFinanceHTML(d){
         '<td>' + num(dr) + '%</td>' +
         '<td class="' + numCls(r.NETCASH_OPERATE_PK) + '">' + n3(r.NETCASH_OPERATE_PK) + '</td></tr>';
     });
-    h += '</tbody></table>';
+    h += '</tbody></table></div>';
   } else { h += '<div class="fin-empty">未取到年报数据</div>'; }
   /* ⚑ 避雷体检：9 类排雷标准逐项判定（v68.25） */
   try { h += finRiskHTML(d); } catch(e){}
@@ -6323,6 +6347,80 @@ function renderFinanceHTML(d){
     '数据源：东方财富 F10 / 数据中心，全部为公开财报真实数字；红涨绿跌仅表示同比上期方向，不构成投资建议。<br>' +
     '提示：估值分位按近 ' + d.histN + ' 个交易日的 PE/PB 序列计算，分位越低代表越低于历史多数时间。' +
     '</div>';
+  return h;
+}
+/* ============ 综合打分（v68.27）：五维 0~100 分 + ABCD 等级 ============
+   ① 盈利质量 25（ROE 15 / 毛利率 6 / 净现比 4）
+   ② 财务安全 20（负债率 / 有息负债 / 商誉扣分制）
+   ③ 避雷扣分 25（雷区每项 -10、警示每项 -4）
+   ④ 估值 20（PE/PB 历史分位，分位越低分越高；缺数据给中性 10）
+   ⑤ 股价位置 10（52 周位置，越低分越高）
+   等级：≥80 A / ≥65 B / ≥50 C / <50 D。纯规则打分，非投资建议。 */
+function finScore(d){
+  const F = v => v != null && isFinite(v);
+  const annual = d.annual || [];
+  const a0 = annual[0] || {};
+  const bal = d.bal || {};
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  let badN = 0, warnN = 0;
+  try {
+    const risk = finRiskChecks(d);
+    badN = risk.filter(r => r.status === 'bad').length;
+    warnN = risk.filter(r => r.status === 'warn').length;
+  } catch(e){}
+  const parts = [];
+  /* ① 盈利质量（满分 25） */
+  let p1 = 0;
+  if (F(a0.ROEJQ)) p1 += clamp(a0.ROEJQ / 20 * 15, -3, 15);                    /* ROE 20% 拿满 15，负 ROE 最多倒扣 3 */
+  if (F(a0.XSMLL)) p1 += clamp(a0.XSMLL / 50 * 6, 0, 6);                       /* 毛利率 50% 拿满 6 */
+  const nps = annual.slice(0,3).map(r => r.NCO_NETPROFIT).filter(F);
+  if (nps.length) p1 += clamp(nps.reduce((s,v)=>s+v,0)/nps.length / 100 * 4, 0, 4);   /* 净现比 100% 拿满 4 */
+  parts.push({ name:'盈利', full:25, got:clamp(p1, 0, 25) });
+  /* ② 财务安全（满分 20，扣分制） */
+  let p2 = 20;
+  const dr = F(a0.ZCFZL) ? a0.ZCFZL : NaN;
+  if (F(dr)) p2 += dr <= 40 ? 0 : (dr > 70 ? -12 : -(dr - 40) / 30 * 12);
+  const eq = (F(bal.TOTAL_EQUITY) && bal.TOTAL_EQUITY) ? bal.TOTAL_EQUITY : (F(a0.TOTAL_EQUITY_PK) ? a0.TOTAL_EQUITY_PK : NaN);
+  const debts = ['SHORT_LOAN','LONG_LOAN','BOND_PAYABLE','NONCURRENT_LIAB_1YEAR'].reduce((s,k)=>s+((F(bal[k])&&bal[k]>0)?bal[k]:0),0);
+  if (F(eq) && eq > 0 && debts > 0){
+    const idbEq = debts / eq * 100;
+    if (idbEq > 70) p2 -= 8; else if (idbEq > 30) p2 -= (idbEq - 30) / 40 * 8;
+  }
+  if (F(eq) && eq > 0){
+    const gwRatio = (F(bal.GOODWILL) ? bal.GOODWILL : 0) / eq;
+    if (gwRatio > 0.30) p2 -= 6; else if (gwRatio > 0.10) p2 -= 3;
+  }
+  parts.push({ name:'安全', full:20, got:clamp(p2, 0, 20) });
+  /* ③ 避雷扣分（满分 25） */
+  parts.push({ name:'雷区', full:25, got:clamp(25 - badN * 10 - warnN * 4, 0, 25) });
+  /* ④ 估值（满分 20，按历史分位反向计分） */
+  let p4 = NaN;
+  if (F(d.pePct)) p4 = 20 - d.pePct / 100 * 20;
+  if (F(d.pePct) && F(d.pbPct)) p4 = (p4 + (20 - d.pbPct / 100 * 20)) / 2;
+  parts.push({ name:'估值', full:20, got: F(p4) ? clamp(p4, 0, 20) : 10 });
+  /* ⑤ 股价位置（满分 10） */
+  let p5 = 5;   /* 无 K 线数据给中性 5 */
+  if (d.wk && F(d.wk.pos)) p5 = clamp((100 - d.wk.pos) / 100 * 10, 0, 10);
+  parts.push({ name:'位置', full:10, got:clamp(p5, 0, 10) });
+  const total = Math.round(parts.reduce((s,p)=>s+p.got, 0));
+  const grade = total >= 80 ? 'A' : (total >= 65 ? 'B' : (total >= 50 ? 'C' : 'D'));
+  const gtext = { A:'综合优秀', B:'总体良好', C:'中性一般', D:'谨慎规避' };
+  return { total, grade, gtext: gtext[grade], parts, badN, warnN };
+}
+function finScoreHTML(d){
+  const s = finScore(d);
+  const gColor = { A:'#15a34a', B:'#3d7fc9', C:'#e59a0f', D:'#e5484d' }[s.grade];
+  let h = '';
+  h += '<div class="fin-hero"><div class="fh-l">' +
+    '<div class="fh-num ' + s.grade + '">' + s.total + '</div>' +
+    '<div class="fh-grade" style="color:' + gColor + '">' + s.grade + ' 级 · ' + s.gtext + '</div>' +
+    (s.badN ? '<div class="fh-warn">☠ ' + s.badN + ' 项雷区' + (s.warnN ? ' / ⚠ ' + s.warnN + ' 项警示' : '') + '</div>'
+      : (s.warnN ? '<div class="fh-warn">⚠ ' + s.warnN + ' 项警示</div>' : '')) +
+    '</div><div class="fh-r">' +
+    s.parts.map(p => '<div class="fsp"><span class="n">' + p.name + '</span>' +
+      '<span class="fin-bar"><i style="width:' + Math.round(p.got / p.full * 100) + '%"></i></span>' +
+      '<span class="v">' + Math.round(p.got) + '/' + p.full + '</span></div>').join('') +
+    '</div></div>';
   return h;
 }
 /* ============ 避雷体检（v68.25）：按 9 类排雷标准逐项判定 ============
@@ -6462,16 +6560,17 @@ function finValHTML(d){
   const peg = finPEG(d.pe, g);
   if (F(peg)) add('④PEG','PEG（PE÷净利增速）', peg > 1.5 ? WARN : INFO,
     '净利同比 +' + g.toFixed(1) + '% → PEG ' + peg.toFixed(2) + '（<0.7 偏低估 / 0.7~1.5 合理 / >1.5 偏高，通行经验值）');
-  else add('④PEG','PEG（PE÷净利增速）', NA, F(g) ? '增速≤0 或 PE 不可用，PEG 失效，转看 PB' : '年报数据不足，无法算增速');
-  /* ⑤ PB 合理性（亏损/超高估时重点） */
+  /* ⑤ PB 合理性（亏损/超高估时重点；PEG 失效时提示转看 PB，信息并入本行不再单列 NA 行） */
   const needPb = !F(a0.PARENTNETPROFIT) || a0.PARENTNETPROFIT < 0 || (F(d.pe) && d.pe > 80);
+  const pegDead = F(g) ? g <= 0 : true;   /* 增速≤0 或算不出增速 → PEG 失效 */
   if (F(d.pb)){
     const st = F(d.pbPct) ? (d.pbPct > 85 ? WARN : (d.pbPct < 30 ? OK : INFO)) : INFO;
     add('⑤PB','PB 合理性' + (needPb ? '（重点）' : ''), st,
       (needPb ? '利润亏损或 PE>80，看 PB：' : '') + 'PB ' + d.pb.toFixed(2) + '，历史分位 ' + pct1(d.pbPct) +
-      (F(a0.ROEJQ) ? '，ROE ' + a0.ROEJQ.toFixed(1) + '%（PB÷ROE×100=' + (d.pb / a0.ROEJQ * 100).toFixed(0) + '，>300 偏贵）' : ''));
-  } else add('⑤PB','PB 合理性', NA, 'PB 不可用');
-  /* ⑥ 股价阶段（52 周位置） */
+      (F(a0.ROEJQ) ? '，ROE ' + a0.ROEJQ.toFixed(1) + '%（PB÷ROE×100=' + (d.pb / a0.ROEJQ * 100).toFixed(0) + '，>300 偏贵）' : '') +
+      (needPb && pegDead ? '，PEG 失效转看 PB' : ''));
+  } else if (needPb) add('⑤PB','PB 合理性（重点）', WARN, '利润亏损或 PE>80，但 PB 不可用，请人工核对市净率');
+  /* ⑥ 股价阶段（52 周位置；无数据时不渲染该行） */
   if (d.wk && F(d.wk.pos)){
     const st = d.wk.pos < 30 ? OK : (d.wk.pos > 70 ? WARN : INFO);
     const stage = d.wk.pos < 30 ? '低位区' : (d.wk.pos > 70 ? '高位区' : '中位区');
@@ -6504,13 +6603,13 @@ function finValHTML(d){
   add('⑧结论','综合建议（规则引擎）', conSt, con + '；由真实财报数据按固定规则生成，非投资建议');
 
   let h = '';
-  h += '<div class="fin-sec">📐 估值体检（7 问，PE 序列按近 ' + d.histN + ' 个交易日）</div>';
+  h += '<div class="fin-sec">📐 估值体检<span class="fs-cnt">PE 序列按近 ' + d.histN + ' 个交易日 · 7 问</span></div>';
   h += '<div class="fin-risk">';
-  rows(R);
+  rows(R.filter(r => r.status !== 'na'));   /* v68.27：缺数据的行不再渲染 */
   function rows(list){
     const ST = { bad:'雷', warn:'警', ok:'优', na:'缺', info:'述' };
     list.forEach(r => {
-      h += '<div class="fr-row"><span class="fr-badge ' + r.status + '">' + ST[r.status] + '</span>' +
+      h += '<div class="fr-row ' + r.status + '"><span class="fr-badge ' + r.status + '">' + ST[r.status] + '</span>' +
         '<span class="fr-cat">' + esc(r.cat) + '</span>' +
         '<span class="fr-lab">' + esc(r.label) + '</span>' +
         '<span class="fr-det">' + r.detail + '</span></div>';   /* detail 已内嵌 esc 的行业名，不再整体 esc */
@@ -6527,25 +6626,24 @@ function finFmtYi(v){
   return Number(v).toFixed(0);
 }
 function finRiskHTML(d){
-  const rows = finRiskChecks(d);
-  const cnt = { bad:0, warn:0, ok:0, na:0 };
+  /* v68.27：无数据源的「需人工」项不再渲染（finRiskChecks 内部仍保留 na 供打分/结论用） */
+  const rows = finRiskChecks(d).filter(r => r.status !== 'na');
+  const cnt = { bad:0, warn:0, ok:0 };
   rows.forEach(r => cnt[r.status]++);
-  const ST = { bad:['雷','雷区'], warn:['警','警示'], ok:['过','通过'], na:['查','需人工'] };
+  const ST = { bad:['雷','雷区'], warn:['警','警示'], ok:['过','通过'] };
   let h = '';
-  h += '<div class="fin-sec">⚑ 避雷体检（9 类排雷标准，数据源：东财 F10 / 中证登）</div>';
+  h += '<div class="fin-sec">⚑ 避雷体检<span class="fs-cnt">东财 F10 / 中证登 · 自动可查项</span></div>';
   h += '<div class="fin-risk-sum">' +
     (cnt.bad ? '<span class="fr-chip bad">☠ 雷区 ' + cnt.bad + '</span>' : '') +
     (cnt.warn ? '<span class="fr-chip warn">⚠ 警示 ' + cnt.warn + '</span>' : '') +
-    '<span class="fr-chip ok">✓ 通过 ' + cnt.ok + '</span>' +
-    '<span class="fr-chip na">— 需人工 ' + cnt.na + '</span></div>';
+    '<span class="fr-chip ok">✓ 通过 ' + cnt.ok + '</span></div>';
   h += '<div class="fin-risk">';
   rows.forEach(r => {
     const [ic] = ST[r.status];
-    const manual = r.status === 'na' ? ' <a class="fr-link" target="_blank" rel="noopener noreferrer" href="https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code=' + d.code + '#/gdyj">东财F10 ↗</a>' : '';
-    h += '<div class="fr-row"><span class="fr-badge ' + r.status + '">' + ic + '</span>' +
+    h += '<div class="fr-row ' + r.status + '"><span class="fr-badge ' + r.status + '">' + ic + '</span>' +
       '<span class="fr-cat">' + esc(r.cat) + '</span>' +
       '<span class="fr-lab">' + esc(r.label) + '</span>' +
-      '<span class="fr-det">' + esc(r.detail) + manual + '</span></div>';
+      '<span class="fr-det">' + esc(r.detail) + '</span></div>';
   });
   h += '</div>';
   return h;
