@@ -266,7 +266,6 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .watch-groups .wg-chip.active b{background:rgba(255,255,255,.22);color:#fff}
 .watch-groups .wg-chip.wg-manage{border-style:dashed}
 .wg-sel{max-width:120px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:12px;background:var(--panel-2);color:var(--text)}
-.watch-card .wg-tag{position:absolute;bottom:-1px;left:-1px;background:var(--panel-2);border:1px solid var(--line);border-bottom:none;border-left:none;color:var(--muted);font-size:9px;font-weight:600;padding:1px 5px;border-radius:8px 0 6px 0;line-height:1.4;z-index:2;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wg-mgr-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .wg-mgr-item{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);font-size:12px}
 .wg-mgr-item button{font-size:11px;padding:0 4px;border:none;background:transparent;color:var(--muted);cursor:pointer}
@@ -1259,7 +1258,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.15.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.16.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1685,7 +1684,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.15.1.001 · 2026-12-04 09:53 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.16.1.001 · 2026-12-04 10:05 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1746,8 +1745,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.15.1.001';
-const APP_BUILD   = '2026-12-04 09:53';
+const APP_VERSION = '1BK_V68.16.1.001';
+const APP_BUILD   = '2026-12-04 10:05';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -5189,7 +5188,6 @@ function renderWatch(){
       (isHolding ? '<span class="hold-badge" title="当前持仓标的">持仓</span>' : '') +
       '<button class="watch-del" data-del="' + esc(w.code) + '" title="移除自选">×</button>' +
       '<button class="watch-buy" data-buy="' + esc(w.code) + '" title="加入建仓池（设置目标买入价，到价提醒建仓）">入池</button>' +
-      (wgOf(w) ? '<span class="wg-tag" title="分组：' + esc(wgName(wgOf(w))) + '">' + esc(wgName(wgOf(w))) + '</span>' : '') +
       '<div class="mc-name">' + esc(name) + '</div>' +
       '<div class="mc-pct ' + clsN + '">' + (isFinite(pct) ? arrow + (pct > 0 ? '+' : '') + pct.toFixed(3) + '%' : '<span class="dim">—</span>') + '</div>' +
       '<div class="mc-price">' + (isFinite(price) ? price4(price) : '<span class="dim">—</span>') +
