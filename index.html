@@ -257,9 +257,6 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .watch-cats .wc:hover{color:var(--text);border-color:#c9d2e3}
 .watch-cats .wc.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(181,86,58,.26)}
 .watch-cats .wc.active b{background:rgba(255,255,255,.22);color:#fff}
-/* 自选卡「财报」按钮（左上角，与右上角 × 对角；入池按钮右侧） */
-.watch-card .watch-fin{position:absolute;top:2px;left:26px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted);font-size:9px;padding:1px 4px;border-radius:6px;cursor:pointer;line-height:1.5;z-index:3;opacity:.75;transition:.15s}
-.watch-card .watch-fin:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
 /* 财报数据面板 */
 .fin-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:14px}
 .fin-kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
@@ -850,6 +847,9 @@ th.sorted .si{opacity:1}
 .kl-tabs .kt{padding:4px 14px;font-size:12.5px;font-weight:600;color:var(--muted);border-radius:var(--radius-xs);cursor:pointer;user-select:none;transition:.15s;white-space:nowrap}
 .kl-tabs .kt:hover{color:var(--text);background:rgba(255,255,255,.7)}
 .kl-tabs .kt.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(181,86,58,.30)}
+/* K线弹窗「日K」后的「财」按钮：打开财报数据面板 */
+.kl-tabs .kl-fin{padding:4px 10px;font-size:12.5px;font-weight:600;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:var(--radius-xs);cursor:pointer;transition:.15s;white-space:nowrap;opacity:.85}
+.kl-tabs .kl-fin:hover{opacity:1;background:var(--accent);color:#fff}
 .kl-zoom{display:inline-flex;align-items:center;gap:2px;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:3px;font-size:12px;color:var(--muted);user-select:none}
 .kl-zoom button{border:0;background:transparent;width:28px;height:24px;border-radius:var(--radius-xs);cursor:pointer;font-size:15px;font-weight:700;color:var(--text);line-height:1;padding:0;transition:.15s}
 .kl-zoom button:hover{background:rgba(255,255,255,.7)}
@@ -1289,7 +1289,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.23.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.24.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1715,7 +1715,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.23.1.001 · 2026-12-04 13:59 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.24.1.001 · 2026-12-04 14:18 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1777,8 +1777,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.23.1.001';
-const APP_BUILD   = '2026-12-04 13:59';
+const APP_VERSION = '1BK_V68.24.1.001';
+const APP_BUILD   = '2026-12-04 14:18';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -5244,7 +5244,6 @@ function renderWatch(){
       (isHolding ? '<span class="hold-badge" title="当前持仓标的">持仓</span>' : '') +
       '<button class="watch-del" data-del="' + esc(w.code) + '" title="移除自选">×</button>' +
       '<button class="watch-buy" data-buy="' + esc(w.code) + '" title="加入建仓池（设置目标买入价，到价提醒建仓）">入池</button>' +
-      (isFundW(w) ? '' : '<button class="watch-fin" data-fin="' + esc(w.code) + '" title="查看财报数据面板（ROE/毛利率/负债/现金流/估值分位）">财</button>') +
       '<div class="mc-name">' + esc(name) + '</div>' +
       '<div class="mc-pct ' + clsN + '">' + (isFinite(pct) ? arrow + (pct > 0 ? '+' : '') + pct.toFixed(3) + '%' : '<span class="dim">—</span>') + '</div>' +
       '<div class="mc-price">' + (isFinite(price) ? price4(price) : '<span class="dim">—</span>') +
@@ -6259,11 +6258,11 @@ function renderFinanceHTML(d){
   return h;
 }
 function numCls(v){ return isFinite(v) ? (v>0?'up':(v<0?'down':'')) : ''; }
-async function openFinanceDialog(code){
+async function openFinanceDialog(code, nameOverride){
   const c = String(code || '').replace(/\D/g, '');
   const w = watchList.find(x => String(x.code||'').replace(/\D/g,'') === c)
     || watchBuy.find(x => String(x.code||'').replace(/\D/g,'') === c);
-  const name = (w && w.name) || c;
+  const name = nameOverride || (w && w.name) || c;
   const mask = document.createElement('div');
   mask.className = 'mask';
   mask.innerHTML = '<div class="modal" style="max-width:920px">' +
@@ -6304,6 +6303,7 @@ function showKlineDialog(name, sym){
       '<h3 style="margin:0">' + esc(name) + ' · K线（前复权）</h3>' +
       '<div class="kl-tabs" id="klTabs">' +
         '<span class="kt active" data-p="day">日K</span>' +
+        (isFund ? '' : '<button class="kl-fin" id="klFin" title="查看财报数据面板（ROE/毛利率/负债/现金流/估值分位）">财</button>') +
       '</div>' +
       '<div class="kl-zoom" title="滚轮缩放 · 按住拖拽平移">' +
         '<button id="klZoomOut" title="缩小">−</button>' +
@@ -6322,6 +6322,9 @@ function showKlineDialog(name, sym){
   const onKey = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
   document.body.appendChild(mask);
+  /* 「财」按钮：日K 后打开财报数据面板（场外基金不显示） */
+  const finBtn = mask.querySelector('#klFin');
+  if (finBtn) finBtn.onclick = () => openFinanceDialog(String(sym).replace(/\D/g, ''), name);
   if (isFund) return;
   const body = mask.querySelector('#klBody');
   const tabs = mask.querySelector('#klTabs');
@@ -7819,8 +7822,6 @@ function bind(){
   $('#monitorGrid').addEventListener('click', e => {
     const buyBtn = e.target.closest('.watch-buy');
     if (buyBtn){ addToWatchBuy(buyBtn.getAttribute('data-buy')); return; }   /* v69.1：一键入池 */
-    const finBtn = e.target.closest('.watch-fin');
-    if (finBtn){ openFinanceDialog(finBtn.getAttribute('data-fin')); return; }   /* 财报数据面板 */
     const del = e.target.closest('.watch-del');
     if (del){ removeWatch(del.getAttribute('data-del')); return; }
     const card = e.target.closest('.watch-card');
