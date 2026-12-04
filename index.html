@@ -257,6 +257,10 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .watch-cats .wc:hover{color:var(--text);border-color:#c9d2e3}
 .watch-cats .wc.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(181,86,58,.26)}
 .watch-cats .wc.active b{background:rgba(255,255,255,.22);color:#fff}
+/* 盯盘看板标题后的「情绪」外链按钮（新标签打开情绪周期站） */
+.mood-link{display:inline-block;margin-left:9px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;
+  color:var(--accent);background:var(--panel-2);border:1px solid var(--line);text-decoration:none;vertical-align:2px;transition:.15s}
+.mood-link:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 /* 自选自定义分组：筛选 tab + 添加时分组下拉 + 卡片分组角标 */
 .watch-groups{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;flex-wrap:wrap}
 .watch-groups .wg-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);cursor:pointer;user-select:none;transition:.15s;line-height:1.5}
@@ -1265,7 +1269,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.20.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.21.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1340,7 +1344,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
           <div class="ms-col">
 <div class="panel">
           <div class="panel-head">
-            <div class="panel-title"><span class="bar"></span>盯盘看板</div>
+            <div class="panel-title"><span class="bar"></span>盯盘看板<a class="mood-link" href="https://youtiaocelue.com/sentiment-cycle/" target="_blank" rel="noopener noreferrer" title="在新标签打开「情绪周期」分析页面（外部网站）">情绪 ↗</a></div>
             <div class="panel-sub" id="monitorSub">自选标的 · 交易时段每 2 秒自动刷新 · 休市自动暂停 · 红涨绿跌</div>
             <div class="spacer"></div>
             <div class="mb-search"><input id="watchInput" type="text" placeholder="代码添加自选；建仓池用 代码:目标价（如 600519:1400）" autocomplete="off"></div>
@@ -1691,7 +1695,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.20.1.001 · 2026-12-04 12:10 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.21.1.001 · 2026-12-04 13:02 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1753,8 +1757,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.20.1.001';
-const APP_BUILD   = '2026-12-04 12:10';
+const APP_VERSION = '1BK_V68.21.1.001';
+const APP_BUILD   = '2026-12-04 13:02';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
