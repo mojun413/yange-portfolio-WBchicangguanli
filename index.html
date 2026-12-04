@@ -289,6 +289,10 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .fin-table th{color:var(--muted);font-weight:600;font-size:11px;background:var(--panel-2)}
 .fin-table tbody tr:last-child td{border-bottom:none}
 .fin-table tbody tr:nth-child(even){background:rgba(240,232,216,.4)}
+.fin-table tbody tr.fin-q td{background:rgba(181,86,58,.07);font-weight:600}
+.fin-table tbody tr.fin-q td:first-child{border-left:3px solid var(--accent)}
+.fin-q-badge{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:var(--accent);
+  padding:1px 6px;border-radius:999px;vertical-align:1px;margin-left:3px}
 .fin-table td.up{color:var(--up)} .fin-table td.down{color:var(--down)}
 .fin-note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px;padding:9px 12px;background:var(--panel-2);border-radius:8px}
 /* 避雷 / 估值体检行 */
@@ -1289,7 +1293,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.30.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.31.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1693,7 +1697,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.30.1.001 · 2026-12-04 15:18 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.31.1.001 · 2026-12-04 15:25 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1755,8 +1759,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.30.1.001';
-const APP_BUILD   = '2026-12-04 15:18';
+const APP_VERSION = '1BK_V68.31.1.001';
+const APP_BUILD   = '2026-12-04 15:25';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -6106,19 +6110,24 @@ function renderFinanceHTML(d){
   h += '<div class="fin-kpi"><div class="k">资产负债率（最新）</div><div class="v">' + num((isFinite(latest.LIABILITY) && isFinite(latest.TOTAL_ASSETS_PK) && latest.TOTAL_ASSETS_PK>0) ? latest.LIABILITY/latest.TOTAL_ASSETS_PK*100 : NaN) + '%</div><div class="s">负债 ' + n3(latest.LIABILITY) + '</div></div>';
   h += '<div class="fin-kpi"><div class="k">经营现金流（最新）</div><div class="v ' + (isFinite(latest.NETCASH_OPERATE_PK) ? (latest.NETCASH_OPERATE_PK>0?'up':'down') : '') + '">' + (isFinite(latest.NETCASH_OPERATE_PK) ? n3(latest.NETCASH_OPERATE_PK) : '—') + '</div><div class="s">' + (isFinite(latest.NETCASH_OPERATE_PK) && latest.NETCASH_OPERATE_PK<0 ? '为负 · 利润未到账' : '为正 · 利润到账') + '</div></div>';
   h += '</div>';
-  h += '<div class="fin-sec">📈 近三年年报走势<span class="fs-cnt">年报口径 · 避免季度累计不可比</span></div>';
-  if (annual.length){
+  h += '<div class="fin-sec">📈 年报走势 + 最新季报<span class="fs-cnt">季报为年初至今累计 · 与年报不可直接比大小</span></div>';
+  /* 单行渲染复用：年报行与最新季报行同构（v68.31） */
+  const finRow = (r, extraCls, badge) => {
+    const dr = (isFinite(r.LIABILITY) && isFinite(r.TOTAL_ASSETS_PK) && r.TOTAL_ASSETS_PK>0) ? r.LIABILITY/r.TOTAL_ASSETS_PK*100 : NaN;
+    return '<tr' + (extraCls ? ' class="' + extraCls + '"' : '') + '><td>' + esc(r.REPORT_DATE_NAME || '—') + (badge ? ' <span class="fin-q-badge">' + badge + '</span>' : '') + '</td>' +
+      '<td class="' + numCls(r.ROEJQ) + '">' + num(r.ROEJQ) + '%</td>' +
+      '<td class="' + numCls(r.XSMLL) + '">' + num(r.XSMLL) + '%</td>' +
+      '<td>' + n3(r.TOTALOPERATEREVE) + '</td>' +
+      '<td class="' + numCls(r.PARENTNETPROFIT) + '">' + n3(r.PARENTNETPROFIT) + '</td>' +
+      '<td>' + num(dr) + '%</td>' +
+      '<td class="' + numCls(r.NETCASH_OPERATE_PK) + '">' + n3(r.NETCASH_OPERATE_PK) + '</td></tr>';
+  };
+  /* 最新季报行：最新报告期若不是年报（一季报/中报/三季报），置顶高亮展示，与年报同列对比（v68.31） */
+  const qRow = (latest && latest.REPORT_DATE_NAME && !/年报/.test(String(latest.REPORT_DATE_NAME))) ? finRow(latest, 'fin-q', '最新') : '';
+  if (annual.length || qRow){
     h += '<div class="fin-table-wrap"><table class="fin-table"><thead><tr><th>报告期</th><th>ROE</th><th>毛利率</th><th>营收</th><th>归母净利</th><th>资产负债率</th><th>经营现金流</th></tr></thead><tbody>';
-    annual.forEach(r => {
-      const dr = (isFinite(r.LIABILITY) && isFinite(r.TOTAL_ASSETS_PK) && r.TOTAL_ASSETS_PK>0) ? r.LIABILITY/r.TOTAL_ASSETS_PK*100 : NaN;
-      h += '<tr><td>' + esc(r.REPORT_DATE_NAME || '—') + '</td>' +
-        '<td class="' + numCls(r.ROEJQ) + '">' + num(r.ROEJQ) + '%</td>' +
-        '<td class="' + numCls(r.XSMLL) + '">' + num(r.XSMLL) + '%</td>' +
-        '<td>' + n3(r.TOTALOPERATEREVE) + '</td>' +
-        '<td class="' + numCls(r.PARENTNETPROFIT) + '">' + n3(r.PARENTNETPROFIT) + '</td>' +
-        '<td>' + num(dr) + '%</td>' +
-        '<td class="' + numCls(r.NETCASH_OPERATE_PK) + '">' + n3(r.NETCASH_OPERATE_PK) + '</td></tr>';
-    });
+    if (qRow) h += qRow;
+    annual.forEach(r => { h += finRow(r); });
     h += '</tbody></table></div>';
   } else { h += '<div class="fin-empty">未取到年报数据</div>'; }
   /* ⚑ 避雷体检：9 类排雷标准逐项判定（v68.25） */
