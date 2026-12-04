@@ -257,6 +257,26 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .watch-cats .wc:hover{color:var(--text);border-color:#c9d2e3}
 .watch-cats .wc.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(181,86,58,.26)}
 .watch-cats .wc.active b{background:rgba(255,255,255,.22);color:#fff}
+/* 自选卡「财报」按钮（左上角，与右上角 × 对角；入池按钮右侧） */
+.watch-card .watch-fin{position:absolute;top:2px;left:26px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted);font-size:9px;padding:1px 4px;border-radius:6px;cursor:pointer;line-height:1.5;z-index:3;opacity:.75;transition:.15s}
+.watch-card .watch-fin:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+/* 财报数据面板 */
+.fin-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:14px}
+.fin-kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.fin-kpi .k{font-size:11px;color:var(--muted);line-height:1.4}
+.fin-kpi .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:3px}
+.fin-kpi .v.up{color:var(--up)} .fin-kpi .v.down{color:var(--down)}
+.fin-kpi .s{font-size:10px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.fin-sec{font-size:13px;font-weight:600;margin:14px 0 7px;padding-left:8px;border-left:3px solid var(--accent)}
+.fin-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.fin-table th,.fin-table td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.fin-table th:first-child,.fin-table td:first-child{text-align:left}
+.fin-table th{color:var(--muted);font-weight:600;font-size:11px;background:var(--panel-2)}
+.fin-table td.up{color:var(--up)} .fin-table td.down{color:var(--down)}
+.fin-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px;padding:8px 10px;background:var(--panel-2);border-radius:8px}
+.fin-bar{height:7px;border-radius:4px;background:var(--line-2);overflow:hidden;margin-top:4px}
+.fin-bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.fin-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
 /* 盯盘看板标题后的「情绪」外链按钮（新标签打开情绪周期站） */
 .mood-link{display:inline-block;margin-left:9px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;
   color:var(--accent);background:var(--panel-2);border:1px solid var(--line);text-decoration:none;vertical-align:2px;transition:.15s}
@@ -1269,7 +1289,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.22.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.23.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1695,7 +1715,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.22.1.001 · 2026-12-04 13:41 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.23.1.001 · 2026-12-04 13:59 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1757,8 +1777,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.22.1.001';
-const APP_BUILD   = '2026-12-04 13:41';
+const APP_VERSION = '1BK_V68.23.1.001';
+const APP_BUILD   = '2026-12-04 13:59';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -5224,6 +5244,7 @@ function renderWatch(){
       (isHolding ? '<span class="hold-badge" title="当前持仓标的">持仓</span>' : '') +
       '<button class="watch-del" data-del="' + esc(w.code) + '" title="移除自选">×</button>' +
       '<button class="watch-buy" data-buy="' + esc(w.code) + '" title="加入建仓池（设置目标买入价，到价提醒建仓）">入池</button>' +
+      (isFundW(w) ? '' : '<button class="watch-fin" data-fin="' + esc(w.code) + '" title="查看财报数据面板（ROE/毛利率/负债/现金流/估值分位）">财</button>') +
       '<div class="mc-name">' + esc(name) + '</div>' +
       '<div class="mc-pct ' + clsN + '">' + (isFinite(pct) ? arrow + (pct > 0 ? '+' : '') + pct.toFixed(3) + '%' : '<span class="dim">—</span>') + '</div>' +
       '<div class="mc-price">' + (isFinite(price) ? price4(price) : '<span class="dim">—</span>') +
@@ -6125,6 +6146,153 @@ function openKlineByCode(code){
   const c = String(code).replace(/\D/g, '');
   showKlineDialog(w.name || code, watchSym(w));
 }
+/* ============================ 自选个股 · 财报数据面板（真实数据，无 AI 推断）============================
+   数据源：东方财富 F10 / 数据中心（CORS 开放，浏览器直连）
+   - 近三年年报：RPT_F10_FINANCE_MAINFINADATA（ROEJQ/XSMLL/LIABILITY/NETCASH_OPERATE_PK 等）
+   - 实时 PE/PB：push2/api/qt/stock/get（f162/f167）
+   - 估值分位：RPT_VALUEANALYSIS_DET 历史 PE_TTM/PB_MRQ 序列自算百分位
+   只展示真实数字与机械化趋势判断（红涨绿跌），不做文字推理。 */
+async function finFetchJSON(url, timeoutMs){
+  let ctrl = null, to = null;
+  try { if (typeof AbortController !== 'undefined'){ ctrl = new AbortController(); to = setTimeout(() => { try { ctrl.abort(); } catch(e){} }, timeoutMs || 10000); } } catch(e){}
+  try {
+    const r = await fetch(url, ctrl ? { cache:'no-store', signal:ctrl.signal } : { cache:'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { if (to) clearTimeout(to); }
+}
+function finSecid(code){
+  const c = String(code || '').replace(/\D/g, '');
+  if (!/^\d{6}$/.test(c)) return null;
+  const mkt = (/^(6|8|4|9)/.test(c)) ? '1' : '0';   /* 沪市6/8/4/9，其余深市 */
+  return { mkt, secid: mkt + '.' + c, suf: (/^(6|8|4|9)/.test(c) ? '.SH' : '.SZ') };
+}
+function finPctile(arr, cur){
+  if (!isFinite(cur) || !arr.length) return NaN;
+  const s = arr.filter(v => isFinite(v) && v > 0).sort((a,b) => a-b);
+  if (!s.length) return NaN;
+  let below = 0; s.forEach(v => { if (v <= cur) below++; });
+  return below / s.length * 100;
+}
+function finNum(v, digits){ return isFinite(v) ? Number(v).toFixed(digits == null ? 2 : digits) : '—'; }
+function finTrendCls(cur, prev){
+  if (!isFinite(cur) || !isFinite(prev)) return '';
+  return cur > prev ? 'up' : (cur < prev ? 'down' : '');
+}
+function finArrow(cur, prev){
+  if (!isFinite(cur) || !isFinite(prev)) return '';
+  return cur > prev ? ' ↑' : (cur < prev ? ' ↓' : ' →');
+}
+async function fetchFinanceData(code){
+  const sid = finSecid(code);
+  if (!sid) throw new Error('代码格式不支持财报查询（需 6 位 A 股代码）');
+  const DC = 'https://datacenter.eastmoney.com/securities/api/data/v1/get?';
+  const DW = 'https://datacenter-web.eastmoney.com/api/data/v1/get?';
+  /* 四源并行抓取，单源失败静默降级（Promise.allSettled），不让一个接口抖动毁掉整个面板 */
+  const settled = await Promise.allSettled([
+    finFetchJSON(DC + 'reportName=RPT_F10_FINANCE_MAINFINADATA&columns=REPORT_DATE_NAME,REPORT_DATE,ROEJQ,XSMLL,TOTALOPERATEREVE,PARENTNETPROFIT,LIABILITY,TOTAL_ASSETS_PK,NETCASH_OPERATE_PK,EPSJB&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=24&source=HSF10&client=PC'),
+    finFetchJSON(DW + 'reportName=RPT_VALUEANALYSIS_DET&columns=TRADE_DATE,PE_TTM,PB_MRQ&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=1&sortColumns=TRADE_DATE&sortTypes=-1'),
+    finFetchJSON(DW + 'reportName=RPT_VALUEANALYSIS_DET&columns=TRADE_DATE,PE_TTM,PB_MRQ&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=1500&sortColumns=TRADE_DATE&sortTypes=-1'),
+    finFetchJSON('https://push2.eastmoney.com/api/qt/stock/get?secid=' + sid.secid + '&fields=f57,f58,f162,f167,f116,f117'),
+  ]);
+  const got = i => (settled[i] && settled[i].status === 'fulfilled') ? settled[i].value : null;
+  const finJ = got(0), valJ = got(1), histJ = got(2), quoteJ = got(3);
+  if (!finJ && !valJ && !histJ) throw new Error('财报数据源均不可达，请稍后重试');
+  const all = (finJ && finJ.result && finJ.result.data) || [];
+  const annual = all.filter(r => /年报/.test(String(r.REPORT_DATE_NAME || ''))).slice(0, 4);
+  const latest = all[0] || null;
+  const vd = (valJ && valJ.result && valJ.result.data && valJ.result.data[0]) || {};
+  const hist = (histJ && histJ.result && histJ.result.data) || [];
+  const qd = (quoteJ && quoteJ.data) || {};
+  const peNow = isFinite(vd.PE_TTM) && vd.PE_TTM > 0 ? vd.PE_TTM : (isFinite(qd.f162) && qd.f162 > 0 ? qd.f162 / 100 : NaN);
+  const pbNow = isFinite(vd.PB_MRQ) && vd.PB_MRQ > 0 ? vd.PB_MRQ : (isFinite(qd.f167) && qd.f167 > 0 ? qd.f167 / 100 : NaN);
+  return {
+    name: qd.f58 || '', code,
+    latest, annual,
+    pe: peNow, pb: pbNow,
+    pePct: finPctile(hist.map(x => x.PE_TTM), peNow),
+    pbPct: finPctile(hist.map(x => x.PB_MRQ), pbNow),
+    histN: hist.length,
+    mktCap: isFinite(qd.f116) ? qd.f116 : NaN
+  };
+}
+function renderFinanceHTML(d){
+  const latest = d.latest || {};
+  const annual = d.annual || [];
+  const num = (v, n) => finNum(v, n);
+  const n3 = (v) => isFinite(v) ? (Math.abs(v) >= 1e8 ? (v/1e8).toFixed(2)+'亿' : (Math.abs(v)>=1e4 ? (v/1e4).toFixed(1)+'万' : Number(v).toFixed(0))) : '—';
+  /* 近三年年报：最新在前，趋势判断以上一年为基准 */
+  const a0 = annual[0] || {}, a1 = annual[1] || {}, a2 = annual[2] || {};
+  const roeCls = finTrendCls(a0.ROEJQ, a1.ROEJQ), gmCls = finTrendCls(a0.XSMLL, a1.XSMLL);
+  let h = '';
+  h += '<div class="fin-kpis">';
+  h += '<div class="fin-kpi"><div class="k">PE（TTM）</div><div class="v">' + num(d.pe) + '</div><div class="s">历史分位 ' + num(d.pePct,1) + '%（' + d.histN + '期）</div><div class="fin-bar"><i style="width:' + (isFinite(d.pePct) ? Math.max(2,Math.min(100,d.pePct)) : 0) + '%"></i></div></div>';
+  h += '<div class="fin-kpi"><div class="k">PB（市净率）</div><div class="v">' + num(d.pb) + '</div><div class="s">历史分位 ' + num(d.pbPct,1) + '%</div><div class="fin-bar"><i style="width:' + (isFinite(d.pbPct) ? Math.max(2,Math.min(100,d.pbPct)) : 0) + '%"></i></div></div>';
+  h += '<div class="fin-kpi"><div class="k">ROE（加权·最新年报）</div><div class="v ' + roeCls + '">' + num(a0.ROEJQ) + '%' + finArrow(a0.ROEJQ,a1.ROEJQ) + '</div><div class="s">' + (a0.REPORT_DATE_NAME || '—') + '</div></div>';
+  h += '<div class="fin-kpi"><div class="k">毛利率（最新年报）</div><div class="v ' + gmCls + '">' + num(a0.XSMLL) + '%' + finArrow(a0.XSMLL,a1.XSMLL) + '</div><div class="s">' + (a0.REPORT_DATE_NAME || '—') + '</div></div>';
+  h += '<div class="fin-kpi"><div class="k">资产负债率（最新）</div><div class="v">' + num((isFinite(latest.LIABILITY) && isFinite(latest.TOTAL_ASSETS_PK) && latest.TOTAL_ASSETS_PK>0) ? latest.LIABILITY/latest.TOTAL_ASSETS_PK*100 : NaN) + '%</div><div class="s">负债 ' + n3(latest.LIABILITY) + '</div></div>';
+  h += '<div class="fin-kpi"><div class="k">经营现金流（最新）</div><div class="v ' + (isFinite(latest.NETCASH_OPERATE_PK) ? (latest.NETCASH_OPERATE_PK>0?'up':'down') : '') + '">' + (isFinite(latest.NETCASH_OPERATE_PK) ? n3(latest.NETCASH_OPERATE_PK) : '—') + '</div><div class="s">' + (isFinite(latest.NETCASH_OPERATE_PK) && latest.NETCASH_OPERATE_PK<0 ? '为负 · 利润未到账' : '为正 · 利润到账') + '</div></div>';
+  h += '</div>';
+  h += '<div class="fin-sec">近三年年报走势（年报口径，避免季度累计不可比）</div>';
+  if (annual.length){
+    h += '<table class="fin-table"><thead><tr><th>报告期</th><th>ROE</th><th>毛利率</th><th>营收</th><th>归母净利</th><th>资产负债率</th><th>经营现金流</th></tr></thead><tbody>';
+    annual.forEach(r => {
+      const dr = (isFinite(r.LIABILITY) && isFinite(r.TOTAL_ASSETS_PK) && r.TOTAL_ASSETS_PK>0) ? r.LIABILITY/r.TOTAL_ASSETS_PK*100 : NaN;
+      h += '<tr><td>' + esc(r.REPORT_DATE_NAME || '—') + '</td>' +
+        '<td class="' + numCls(r.ROEJQ) + '">' + num(r.ROEJQ) + '%</td>' +
+        '<td class="' + numCls(r.XSMLL) + '">' + num(r.XSMLL) + '%</td>' +
+        '<td>' + n3(r.TOTALOPERATEREVE) + '</td>' +
+        '<td class="' + numCls(r.PARENTNETPROFIT) + '">' + n3(r.PARENTNETPROFIT) + '</td>' +
+        '<td>' + num(dr) + '%</td>' +
+        '<td class="' + numCls(r.NETCASH_OPERATE_PK) + '">' + n3(r.NETCASH_OPERATE_PK) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+  } else { h += '<div class="fin-empty">未取到年报数据</div>'; }
+  const lossYears = annual.filter(r => isFinite(r.PARENTNETPROFIT) && r.PARENTNETPROFIT < 0).length;
+  h += '<div class="fin-note">' +
+    '① 近三年是否亏损：<b>' + (lossYears ? lossYears + ' 个年报亏损' : '未发现年报亏损') + '</b>　' +
+    '② 现金流：最新一期经营现金流<b>' + (isFinite(latest.NETCASH_OPERATE_PK) ? (latest.NETCASH_OPERATE_PK>0?'为正':'为负') : '无数据') + '</b>　' +
+    '③ 总市值：<b>' + (isFinite(d.mktCap) ? n3(d.mktCap) : '—') + '</b><br>' +
+    '数据源：东方财富 F10 / 数据中心，全部为公开财报真实数字；红涨绿跌仅表示同比上期方向，不构成投资建议。<br>' +
+    '提示：估值分位按近 ' + d.histN + ' 个交易日的 PE/PB 序列计算，分位越低代表越低于历史多数时间。' +
+    '</div>';
+  return h;
+}
+function numCls(v){ return isFinite(v) ? (v>0?'up':(v<0?'down':'')) : ''; }
+async function openFinanceDialog(code){
+  const c = String(code || '').replace(/\D/g, '');
+  const w = watchList.find(x => String(x.code||'').replace(/\D/g,'') === c)
+    || watchBuy.find(x => String(x.code||'').replace(/\D/g,'') === c);
+  const name = (w && w.name) || c;
+  const mask = document.createElement('div');
+  mask.className = 'mask';
+  mask.innerHTML = '<div class="modal" style="max-width:920px">' +
+    '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+      '<h3 style="margin:0">' + esc(name) + ' · 财报数据</h3>' +
+      '<span class="dim" style="font-size:12px">' + esc(c) + '</span>' +
+      '<button class="btn-sm" id="finRefresh" style="margin-left:auto">刷新</button>' +
+    '</div>' +
+    '<div class="mb" id="finBody" style="padding:14px"><div class="fin-empty"><span class="spin"></span> 正在拉取财报与估值数据…</div></div>' +
+    '<div class="mf"><button class="btn-primary">关闭</button></div></div>';
+  const body = mask.querySelector('#finBody');
+  const close = () => { mask.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  mask.querySelector('.mf button').onclick = close;
+  mask.addEventListener('mousedown', e => { if (e.target === mask) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(mask);
+  const refBtn = mask.querySelector('#finRefresh');
+  async function load(){
+    refBtn.disabled = true; body.innerHTML = '<div class="fin-empty"><span class="spin"></span> 正在拉取财报与估值数据…</div>';
+    try { const d = await fetchFinanceData(c); body.innerHTML = renderFinanceHTML(d); }
+    catch (e){ body.innerHTML = '<div class="fin-empty">财报数据拉取失败：' + esc(e.message) + '<br><button class="btn-sm" id="finRetry" style="margin-top:12px">重试</button></div>';
+      const rb = mask.querySelector('#finRetry'); if (rb) rb.onclick = load; }
+    finally { refBtn.disabled = false; }
+  }
+  refBtn.onclick = load;
+  load();
+}
+
 /* K 线弹窗：日K + 缩放平移 + loading → 同花顺风格 SVG + 十字光标
    v68.14：日K 500 根（≈2年）；滚轮锚点缩放 / 拖拽平移 / +−↺ 按钮；开高低收 4 位小数 */
 function showKlineDialog(name, sym){
@@ -7651,6 +7819,8 @@ function bind(){
   $('#monitorGrid').addEventListener('click', e => {
     const buyBtn = e.target.closest('.watch-buy');
     if (buyBtn){ addToWatchBuy(buyBtn.getAttribute('data-buy')); return; }   /* v69.1：一键入池 */
+    const finBtn = e.target.closest('.watch-fin');
+    if (finBtn){ openFinanceDialog(finBtn.getAttribute('data-fin')); return; }   /* 财报数据面板 */
     const del = e.target.closest('.watch-del');
     if (del){ removeWatch(del.getAttribute('data-del')); return; }
     const card = e.target.closest('.watch-card');
