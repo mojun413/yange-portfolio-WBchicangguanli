@@ -257,6 +257,26 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .watch-cats .wc:hover{color:var(--text);border-color:#c9d2e3}
 .watch-cats .wc.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(181,86,58,.26)}
 .watch-cats .wc.active b{background:rgba(255,255,255,.22);color:#fff}
+/* 自选自定义分组：筛选 tab + 添加时分组下拉 + 卡片分组角标 */
+.watch-groups{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;flex-wrap:wrap}
+.watch-groups .wg-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);cursor:pointer;user-select:none;transition:.15s;line-height:1.5}
+.watch-groups .wg-chip b{font-size:11px;font-weight:700;min-width:16px;text-align:center;background:rgba(120,130,160,.12);border-radius:999px;padding:0 4px;line-height:1.6}
+.watch-groups .wg-chip:hover{color:var(--text);border-color:#c9d2e3}
+.watch-groups .wg-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(181,86,58,.26)}
+.watch-groups .wg-chip.active b{background:rgba(255,255,255,.22);color:#fff}
+.watch-groups .wg-chip.wg-manage{border-style:dashed}
+.wg-sel{max-width:120px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:12px;background:var(--panel-2);color:var(--text)}
+.watch-card .wg-tag{position:absolute;bottom:-1px;left:-1px;background:var(--panel-2);border:1px solid var(--line);border-bottom:none;border-left:none;color:var(--muted);font-size:9px;font-weight:600;padding:1px 5px;border-radius:8px 0 6px 0;line-height:1.4;z-index:2;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wg-mgr-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.wg-mgr-item{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);font-size:12px}
+.wg-mgr-item button{font-size:11px;padding:0 4px;border:none;background:transparent;color:var(--muted);cursor:pointer}
+.wg-mgr-item button:hover{color:var(--accent)}
+.wg-assign-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 2px;border-bottom:1px solid var(--line)}
+.wg-assign-row:last-child{border-bottom:none}
+.wg-assign-row .nm{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wg-assign-row select{font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--text);max-width:130px}
+.wg-new-row{display:flex;gap:6px;margin-bottom:4px}
+.wg-new-row input{flex:1;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--text)}
 .monitor-card{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 10px;display:flex;flex-direction:column;gap:1px;transition:border-color .15s, transform .15s, box-shadow .15s;cursor:default}
 .monitor-card:hover{border-color:var(--accent);box-shadow:var(--shadow);transform:translateY(-1px)}
 .monitor-card .mc-name{font-size:12.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
@@ -1239,7 +1259,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.14.1.003</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.15.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1318,6 +1338,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="panel-sub" id="monitorSub">自选标的 · 交易时段每 2 秒自动刷新 · 休市自动暂停 · 红涨绿跌</div>
             <div class="spacer"></div>
             <div class="mb-search"><input id="watchInput" type="text" placeholder="代码添加自选；建仓池用 代码:目标价（如 600519:1400）" autocomplete="off"></div>
+            <select class="wg-sel" id="watchGroupSel" title="添加自选归入的分组（分组可在下方「管理」中创建）"><option value="">未分组</option></select>
             <button class="btn-sm" id="btnWatchAdd" title="添加代码到自选；带「:目标价」（如 600519:1400）则加入建仓池">＋ 添加</button>
           </div>
           <div class="panel-body tight">
@@ -1328,6 +1349,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
               <span class="wc" data-c="fund" title="场外基金（非场内交易的基金，点击卡片查看持仓与实时估值）">基金 <b>0</b></span>
               <span class="wc" data-c="buy">建仓池 <b>0</b></span>
             </div>
+            <div class="watch-groups" id="watchGroupTabs"></div>
             <div class="monitor-grid" id="monitorGrid"></div>
             <div class="monitor-foot" id="monitorFoot"></div>
           </div>
@@ -1663,7 +1685,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.14.1.003 · 2026-10-14 23:43 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.15.1.001 · 2026-12-04 09:53 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1724,8 +1746,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.14.1.003';
-const APP_BUILD   = '2026-10-14 23:43';
+const APP_VERSION = '1BK_V68.15.1.001';
+const APP_BUILD   = '2026-12-04 09:53';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -4719,12 +4741,16 @@ function renderLive(){
 let watchList = load('watchlist', []);   // [{code, name, market, type}] market:'sh'|'sz'|'bj'|'hk'|''（场外jj）
 let watchQuotes = {};                    // sym -> quote（现价/涨跌幅）
 let watchBuy = load('watchbuy', []);     // v69：目标建仓池 [{code,name,market,type,target,hitAt}] target=想买的价位，现价≤target 触发提醒
+let watchGroups = load('watchgroups', []);  // 自定义分组 [{id,name}]；自选项以 group=分组id 归属，空=未分组
+let watchGroupFilter = '';               // 当前分组筛选：''=全部分组 | group.id | '__none__'=未分组
+let addWatchGroupId = '';                // 添加自选时默认归入的分组（''=未分组）
 let monitorSortKey = 'pct';  // 'pct' | 'name' | 'price'
 let monitorSortDir = 'desc';
 let monitorLoading = false;
 let watchCat = 'all';        // 盯盘分类：'all' | 'stock' | 'etf' | 'buy'（建仓池）
 const persistWatch = () => save('watchlist', watchList);
 const persistWatchBuy = () => save('watchbuy', watchBuy);
+const persistWatchGroups = () => save('watchgroups', watchGroups);
 const watchSym = w => {
   const c = String(w.code || '').replace(/\D/g, '');
   /* v076.1：场外基金强制 jj 前缀——不依赖 w.type 存量值（早期数据 type 存成 stock 时
@@ -4976,6 +5002,114 @@ function bindBoardPanel(){
 
 /* 1BK_V68.13.1.049：全局指数条（同花顺式顶栏跑马灯）— 交易时段每 2 秒刷新并闪烁，休市零请求；点击看 K 线 */
 
+/* ============ 自选自定义分组（把自选归入分组，添加时直接选组，快速归类）============
+   分组存 localStorage pm_watchgroups = [{id,name}]；自选项 group=分组 id（空 = 未分组）。
+   兼容旧数据：没有 group 字段的自选一律视为「未分组」，无需迁移。 */
+const WG_NONE = '__none__';
+function wgName(id){ const g = watchGroups.find(x => x.id === id); return g ? g.name : ''; }
+function wgOf(w){ return (w && w.group) || ''; }
+function wgCount(id){
+  if (!id) return watchList.length;
+  if (id === WG_NONE) return watchList.filter(w => !wgOf(w)).length;
+  return watchList.filter(w => wgOf(w) === id).length;
+}
+function wgInFilter(w){
+  if (!watchGroupFilter) return true;
+  return watchGroupFilter === WG_NONE ? !wgOf(w) : wgOf(w) === watchGroupFilter;
+}
+function renderWatchGroupTabs(){
+  const el = document.getElementById('watchGroupTabs');
+  if (!el) return;
+  const parts = ['<span class="wg-chip' + (watchGroupFilter === '' ? ' active' : '') + '" data-g="">全部 <b>' + watchList.length + '</b></span>'];
+  watchGroups.forEach(g => { parts.push('<span class="wg-chip' + (watchGroupFilter === g.id ? ' active' : '') + '" data-g="' + esc(g.id) + '">' + esc(g.name) + ' <b>' + wgCount(g.id) + '</b></span>'); });
+  parts.push('<span class="wg-chip' + (watchGroupFilter === WG_NONE ? ' active' : '') + '" data-g="' + WG_NONE + '">未分组 <b>' + wgCount(WG_NONE) + '</b></span>');
+  parts.push('<span class="wg-chip wg-manage" data-g="__manage__" title="新建 / 重命名 / 删除分组，批量归类自选">⚙ 管理</span>');
+  el.innerHTML = parts.join('');
+}
+function renderWatchGroupSel(selId, curId){
+  const sel = document.getElementById(selId || 'watchGroupSel');
+  if (!sel) return;
+  const cur = (curId !== undefined ? curId : addWatchGroupId) || '';
+  sel.innerHTML = '<option value="">未分组</option>' + watchGroups.map(g => '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>').join('');
+  sel.value = cur;
+  addWatchGroupId = sel.value;
+}
+function setWatchGroupFilter(id){
+  watchGroupFilter = id || '';
+  if (watchCat === 'buy') watchCat = 'all';   /* 分组针对自选，点分组自动退出建仓池视图 */
+  renderWatchGroupTabs(); renderWatch();
+}
+function openWatchGroupManager(){
+  const mask = document.createElement('div');
+  mask.className = 'mask';
+  const body = () => {
+    const grp = watchGroups.length
+      ? '<div class="wg-mgr-list">' + watchGroups.map(g => '<span class="wg-mgr-item">' + esc(g.name) +
+          '<button data-act="ren" data-id="' + esc(g.id) + '" title="重命名">✎</button>' +
+          '<button data-act="del" data-id="' + esc(g.id) + '" title="删除">×</button></span>').join('') + '</div>'
+      : '<div class="dim" style="font-size:12px;margin-bottom:8px">还没有自定义分组，先建一个（如「银行股」「高股息」）。</div>';
+    const rows = watchList.length
+      ? watchList.map(w => '<div class="wg-assign-row"><span class="nm">' + esc(w.name || w.code) + ' <span class="dim">' + esc(w.code) + '</span></span>' +
+          '<select data-code="' + esc(w.code) + '"><option value=""' + (!wgOf(w) ? ' selected' : '') + '>未分组</option>' +
+          watchGroups.map(g => '<option value="' + esc(g.id) + '"' + (wgOf(w) === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>').join('') + '</select></div>').join('')
+      : '<div class="dim" style="font-size:12px">暂无自选标的。</div>';
+    return '<div style="font-size:12px;color:var(--muted);margin-bottom:6px">新建分组</div>' +
+      '<div class="wg-new-row"><input id="wgNewInp" type="text" placeholder="分组名，如：银行股" maxlength="12"><button class="btn-sm" data-act="new">新建</button></div>' +
+      '<div style="font-size:12px;color:var(--muted);margin:10px 0 6px">已有分组（✎ 重命名 · × 删除）</div>' + grp +
+      '<div style="font-size:12px;color:var(--muted);margin:10px 0 4px">自选归类（改动即保存）</div>' +
+      '<div style="max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px">' + rows + '</div>';
+  };
+  const close = v => { document.removeEventListener('keydown', onKey); mask.remove(); if (v){ renderWatchGroupTabs(); renderWatchGroupSel(); renderWatch(); } };
+  const onKey = e => { if (e.key === 'Escape') close(true); };
+  const redraw = () => { const mb = mask.querySelector('.mb'); if (mb) mb.innerHTML = body(); };
+  mask.innerHTML = '<div class="modal"><h3>自选分组管理</h3><div class="mb">' + body() + '</div><div class="mf"></div></div>';
+  const mf = mask.querySelector('.mf');
+  const done = document.createElement('button');
+  done.textContent = '完成'; done.className = 'btn-primary'; done.onclick = () => close(true);
+  mf.appendChild(done);
+  document.addEventListener('keydown', onKey);
+  mask.addEventListener('mousedown', e => { if (e.target === mask) close(true); });
+  mask.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (b){
+      const act = b.dataset.act, id = b.dataset.id;
+      if (act === 'new'){
+        const inp = mask.querySelector('#wgNewInp');
+        const name = ((inp && inp.value) || '').trim();
+        if (!name) return toast('请输入分组名', 'warn');
+        if (watchGroups.some(g => g.name === name)) return toast('分组名已存在', 'warn');
+        watchGroups.push({ id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2,5), name });
+        persistWatchGroups(); redraw(); renderWatchGroupTabs(); renderWatchGroupSel(); toast('已新建分组「' + name + '」', 'ok');
+      } else if (act === 'ren'){
+        const g = watchGroups.find(x => x.id === id); if (!g) return;
+        dialog({ title:'重命名分组', bodyHTML:'<input id="wgRenInp" type="text" maxlength="12" style="width:100%;box-sizing:border-box;font-size:16px" value="' + esc(g.name) + '">',
+          buttons:[{label:'取消',value:null},{label:'保存',value:true,cls:'btn-primary',before:m=>{ const v=(m.querySelector('#wgRenInp').value||'').trim(); if(!v) return false; g.name=v; }}] })
+          .then(r => { if (r){ persistWatchGroups(); redraw(); renderWatchGroupTabs(); renderWatchGroupSel(); renderWatch(); toast('已重命名分组', 'ok'); } });
+      } else if (act === 'del'){
+        const g = watchGroups.find(x => x.id === id); if (!g) return;
+        confirmBox('删除分组', '确定删除「' + esc(g.name) + '」？组内自选会变为「未分组」，不会被删除。').then(r => {
+          if (!r) return;
+          watchGroups = watchGroups.filter(x => x.id !== id);
+          watchList.forEach(w => { if (wgOf(w) === id) delete w.group; });
+          if (watchGroupFilter === id) watchGroupFilter = '';
+          if (addWatchGroupId === id) addWatchGroupId = '';
+          persistWatchGroups(); persistWatch(); redraw(); renderWatchGroupTabs(); renderWatchGroupSel(); renderWatch(); toast('已删除分组', 'ok');
+        });
+      }
+      return;
+    }
+    const sel = e.target.closest('select[data-code]');
+    if (sel){
+      const w = watchList.find(x => x.code === sel.dataset.code); if (!w) return;
+      const v = sel.value;
+      if (v) w.group = v; else delete w.group;
+      persistWatch(); renderWatchGroupTabs(); renderWatch();
+      toast('已归类：' + (w.name || w.code) + ' → ' + (v ? wgName(v) : '未分组'), 'ok');
+    }
+  });
+  document.body.appendChild(mask);
+}
+
 /* 渲染自选标的卡片（排序；卡片点击看 K 线，× 移除） */
 function renderWatch(){
   const grid = document.getElementById('monitorGrid');
@@ -4999,6 +5133,7 @@ function renderWatch(){
       el.classList.toggle('active', el.dataset.c === watchCat);
     });
   }
+  renderWatchGroupTabs(); renderWatchGroupSel();
   if (watchCat === 'buy'){ renderWatchBuy(grid); return; }
   if (!watchList.length){
     grid.innerHTML = '<div class="empty" style="padding:30px 16px"><div class="big">暂无自选标的</div>' +
@@ -5008,12 +5143,15 @@ function renderWatch(){
     return;
   }
   const dir = monitorSortDir === 'asc' ? 1 : -1;
-  const baseList = watchCat === 'all' ? watchList
+  const catList = watchCat === 'all' ? watchList
     : watchCat === 'etf' ? watchList.filter(w => isExchangeTraded(w.code))
     : watchCat === 'fund' ? watchList.filter(isFundW)
     : watchList.filter(w => !isExchangeTraded(w.code) && !isFundW(w));
+  const baseList = catList.filter(wgInFilter);
   if (!baseList.length){
-    const emptyHint = watchCat === 'etf' ? '添加场内 ETF（如 512000 / 159915）后显示在这里'
+    const emptyHint = watchGroupFilter
+      ? '当前分组暂无标的：点上方「⚙ 管理」归类，或添加时在下拉选中该分组后录入'
+      : watchCat === 'etf' ? '添加场内 ETF（如 512000 / 159915）后显示在这里'
       : watchCat === 'fund' ? '添加场外基金（如 017436 / 161725）后显示在这里'
       : '添加个股后显示在这里';
     grid.innerHTML = '<div class="empty" style="padding:26px 16px"><div class="big">该分类暂无标的</div>' +
@@ -5051,6 +5189,7 @@ function renderWatch(){
       (isHolding ? '<span class="hold-badge" title="当前持仓标的">持仓</span>' : '') +
       '<button class="watch-del" data-del="' + esc(w.code) + '" title="移除自选">×</button>' +
       '<button class="watch-buy" data-buy="' + esc(w.code) + '" title="加入建仓池（设置目标买入价，到价提醒建仓）">入池</button>' +
+      (wgOf(w) ? '<span class="wg-tag" title="分组：' + esc(wgName(wgOf(w))) + '">' + esc(wgName(wgOf(w))) + '</span>' : '') +
       '<div class="mc-name">' + esc(name) + '</div>' +
       '<div class="mc-pct ' + clsN + '">' + (isFinite(pct) ? arrow + (pct > 0 ? '+' : '') + pct.toFixed(3) + '%' : '<span class="dim">—</span>') + '</div>' +
       '<div class="mc-price">' + (isFinite(price) ? price4(price) : '<span class="dim">—</span>') +
@@ -5256,7 +5395,8 @@ async function addWatchOne(cand){
       code: cand.digits,
       name: (d && d.name) || cand.name || cand.digits,
       market: cand.mkt || (cand.sym.slice(0, 2) === 'jj' ? '' : cand.sym.slice(0, 2)),
-      type: cand.type || 'stock'
+      type: cand.type || 'stock',
+      group: addWatchGroupId || undefined
     };
     watchList = watchList.filter(w => w.code !== h.code);
     watchList.push(h);
@@ -5281,7 +5421,7 @@ async function addWatch(){
     codes.forEach(x => {
       const q = map[x.sym];
       if (!q || q.err || !q.name){ fail.push(x.digits); return; }
-      watchList.push({ code: x.digits, name: q.name, market: x.sym.slice(0, 2) === 'jj' ? '' : x.sym.slice(0, 2), type: x.isFund ? 'fund' : 'stock' });
+      watchList.push({ code: x.digits, name: q.name, market: x.sym.slice(0, 2) === 'jj' ? '' : x.sym.slice(0, 2), type: x.isFund ? 'fund' : 'stock', group: addWatchGroupId || undefined });
       ok.push(q.name || x.digits);
     });
     persistWatch();
@@ -7454,6 +7594,16 @@ function bind(){
     watchCat = el.dataset.c;
     renderWatch();
   };
+  /* 自选分组筛选 tab / 管理弹窗 */
+  const wgTabsEl = document.getElementById('watchGroupTabs');
+  if (wgTabsEl) wgTabsEl.onclick = e => {
+    const el = e.target.closest('.wg-chip');
+    if (!el) return;
+    if (el.dataset.g === '__manage__'){ openWatchGroupManager(); return; }
+    setWatchGroupFilter(el.dataset.g || '');
+  };
+  const wgSelEl = document.getElementById('watchGroupSel');
+  if (wgSelEl) wgSelEl.onchange = () => { addWatchGroupId = wgSelEl.value || ''; };
   /* 添加自选：按钮 / 回车 */
   $('#btnWatchAdd').onclick = () => addWatch();
   $('#watchInput').onkeydown = e => { if (e.key === 'Enter') addWatch(); };
@@ -8062,7 +8212,8 @@ function doExport(){
   const payload = {
     app: 'portfolio-manager', version: 2, exportedAt: new Date().toISOString(),
     data: { holdings: state.holdings, dailyOps: state.dailyOps, trades: state.trades, settings: state.settings,
-            externalClosed: state.externalClosed || [], watchlist: watchList || [], watchbuy: watchBuy || [], snapshots: state.snapshots || {} }
+            externalClosed: state.externalClosed || [], watchlist: watchList || [], watchbuy: watchBuy || [],
+            watchgroups: watchGroups || [], snapshots: state.snapshots || {} }
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
   const d = new Date();
@@ -8278,6 +8429,12 @@ async function doImport(ev){
     /* 外部清仓（腾讯文档同步）也随备份恢复，避免备份/恢复后丢失 */
     state.externalClosed = Array.isArray(d.externalClosed) ? d.externalClosed.slice() : [];
     saveExtClosed();
+    /* 自选 / 建仓池 / 自定义分组随备份恢复（导出里一直有，此前导入漏恢复，一并补齐） */
+    watchList = Array.isArray(d.watchlist) ? d.watchlist.slice() : [];
+    watchBuy = Array.isArray(d.watchbuy) ? d.watchbuy.slice() : [];
+    watchGroups = Array.isArray(d.watchgroups) ? d.watchgroups.slice() : [];
+    watchGroupFilter = ''; addWatchGroupId = '';
+    persistWatch(); persistWatchBuy(); persistWatchGroups();
     /* 清掉旧标的残留的行情缓存与展开状态，避免脏数据 */
     state.quotes = {}; state.expanded = new Set();
   } else {
@@ -10322,6 +10479,7 @@ async function cloudPush(){
       settings: state.settings, externalClosed: state.externalClosed || [], snapshots: state.snapshots,
       watchlist: watchList || [],                    /* 自选同步：本机为准，增删都推云端（1BK_V68.13.1.013 明确） */
       watchbuy: watchBuy || [],                      /* v69：目标建仓池同步（同自选：本机为准） */
+      watchgroups: watchGroups || [],                /* 自选自定义分组同步（含归类关系，随机选/建仓池一起覆盖） */
       devices: Object.assign({}, deviceNameMap),     /* 设备名映射（跨设备共享友好名） */
       accessPwdHash: (() => { try { return localStorage.getItem(K('accessPwdHash')) || ''; } catch(e){ return ''; } })(),
       savedAt: Date.now()
@@ -10391,6 +10549,12 @@ function applyCloudSnapshot(snap){
   if (Array.isArray(snap.watchbuy)){           /* v69：目标建仓池同步（云端为准覆盖） */
     watchBuy = snap.watchbuy.slice();
     persistWatchBuy();
+    if (typeof renderWatch === 'function') renderWatch();
+  }
+  if (Array.isArray(snap.watchgroups)){        /* 自定义分组同步（云端为准覆盖；旧快照无此字段则保留本机分组） */
+    watchGroups = snap.watchgroups.slice();
+    watchGroupFilter = ''; addWatchGroupId = '';
+    persistWatchGroups();
     if (typeof renderWatch === 'function') renderWatch();
   }
   if (snap.devices && typeof snap.devices === 'object'){  /* 设备名映射：只并入本地没有的（不覆盖本地自定义） */
