@@ -467,21 +467,6 @@ tr.row-warn td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
 .an-card h5{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 8px}
 .an-chart{width:100%}
 .an-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11px;color:var(--muted)}
-/* 1BK_V68.13.3：机构研报覆盖面板 */
-.research-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.rs-card{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.rs-card.dim-card{opacity:.72;background:var(--panel)}
-.rs-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.rs-h b{font-size:13.5px;color:var(--text)}
-.rs-h .mono{font-size:11px}
-.rs-m{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
-.rs-m b{color:var(--text);font-weight:700}
-.rs-m .up{color:var(--up);font-weight:700}
-.rs-m .down{color:var(--down);font-weight:700}
-.rs-t{font-size:11.5px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.rs-card .tag.buy{background:rgba(239,68,68,.12);color:#dc2626;border:1px solid rgba(239,68,68,.25)}
-.rs-card .tag.hold{background:rgba(245,158,11,.12);color:#d97706;border:1px solid rgba(245,158,11,.25)}
-.rs-card .tag.neutral{background:rgba(100,116,139,.12);color:#64748b;border:1px solid rgba(100,116,139,.25)}
 /* 持仓市值 Top10 样式已随面板移除 */
 
 /* 1BK_V68.14.0 ⑩：月度资金流水热力图 */
@@ -494,13 +479,6 @@ tr.row-warn td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
 .mf-bar.sell{background:var(--down)}
 .mf-net{font-size:11.5px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
 .mf-net.up{color:var(--up)} .mf-net.down{color:var(--down)}
-/* 1BK_V68.13.1.012 ①：月度复盘面板 */
-.monthly-review{display:flex;flex-direction:column;gap:8px}
-.mr-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px}
-.mr-m{font-weight:700;color:var(--text);min-width:52px}
-.mr-stat{font-variant-numeric:tabular-nums}
-.mr-stat b{font-size:13px}
-.mr-codes{color:var(--muted);font-size:11px;margin-left:auto}
 /* 1BK_V68.13.1.012 ②：每日收盘小结面板 */
 .daily-summary{display:flex;flex-direction:column;gap:6px}
 .ds-head{font-size:12.5px;color:var(--muted);margin-bottom:2px}
@@ -512,7 +490,7 @@ tr.row-warn td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
 .ds-watch{font-size:12.5px;padding:4px 10px;border-radius:6px;margin-top:2px}
 .ds-watch.up{background:rgba(229,72,77,.08);color:var(--up);border:1px solid rgba(229,72,77,.25)}
 .ds-watch.down{background:rgba(21,163,74,.08);color:var(--down);border:1px solid rgba(21,163,74,.25)}
-/* 1BK_V68.13.1.041：盈亏日历 / 周报 / 持仓宽度 */
+/* 1BK_V68.13.1.041：盈亏日历 / 周报 */
 .cal-grid-wrap{display:flex;flex-wrap:wrap;gap:16px}
 .cal-nav{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .cal-nav .btn-sm{padding:3px 10px;font-size:12px}
@@ -540,14 +518,6 @@ tr.row-warn td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
 .wr-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;padding:3px 0}
 .wr-k{color:var(--muted);min-width:56px}
 .wr-v{font-weight:700;font-variant-numeric:tabular-nums}
-.breadth{margin-top:4px}
-.br-bar{display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--panel-2);border:1px solid var(--line-2)}
-.br-seg{display:block;height:100%}
-.br-seg.up{background:var(--up)} .br-seg.down{background:var(--down)} .br-seg.flat{background:#94a3b8}
-.br-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}
-.br-legend .up{color:var(--up)} .br-legend .down{color:var(--down)} .br-legend .flat{color:var(--muted)}
-.br-note{font-size:11px;color:var(--muted);margin-top:4px}
-
 .an-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:1px}
 .an-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .an-metric{background:var(--panel);border:1px solid var(--line-2);border-radius:9px;padding:8px 10px}
@@ -1302,7 +1272,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.35.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.36.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1706,7 +1676,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.35.1.001 · 2026-12-04 15:58 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.36.1.001 · 2026-12-04 16:17 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1768,8 +1738,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.35.1.001';
-const APP_BUILD   = '2026-12-04 15:58';
+const APP_VERSION = '1BK_V68.36.1.001';
+const APP_BUILD   = '2026-12-04 16:17';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -3598,21 +3568,6 @@ const INDUSTRY_MAP = {
   "002378":"有色金属","002438":"机械设备","002517":"传媒","600759":"石油石化","601628":"非银金融",
   "601838":"银行","601975":"交通运输","603993":"有色金属","605006":"建筑材料"
 }; /*INDUSTRY_MAP_MARKER*/
-/* 1BK_V68.13.3：研报评级离线抓取（东财 reportapi，2026-08-10）——
-   code -> {org, date, rating, eps(今年一致预期EPS), target(目标价上限,可空), title, src}，仅持仓个股 */
-const RESEARCH_MAP = {
-  "000100": { org:"中邮证券", date:"2026-04-27", rating:"买入", eps:0.36, target:null, title:"质效双升" },
-  "000657": { org:"华鑫证券", date:"2026-07-19", rating:"买入", eps:2.19, target:null, title:"钨价中枢上移叠加AI PCB微钻扩产" },
-  "002025": { org:"国信证券", date:"2026-06-11", rating:"增持", eps:0.85, target:78, title:"防务互连与驱动核心供应商，AI算力开辟新增长极" },
-  "002050": { org:"东吴证券", date:"2026-05-02", rating:"买入", eps:1.11, target:null, title:"业绩符合预期，仿生机器人等新兴产业蓄势待发" },
-  "002378": { org:"民生证券", date:"2025-08-27", rating:"买入", eps:0.23, target:null, title:"钨价上涨增厚利润，刀具有望持续放量" },
-  "002438": { org:"国元证券", date:"2026-05-12", rating:"买入", eps:0.67, target:null, title:"业绩维持稳定，新兴产品逐步市场化" },
-  "002517": { org:"开源证券", date:"2026-07-15", rating:"买入", eps:1.30, target:null, title:"Q2业绩同比高增，看好传奇+X持续驱动成长" },
-  "601628": { org:"国信证券", date:"2026-07-16", rating:"增持", eps:6.51, target:null, title:"资本市场成长主线促投资收益高增" },
-  "601838": { org:"国信证券", date:"2026-04-26", rating:"中性", eps:3.32, target:null, title:"净息差企稳，资产质量优异" },
-  "601975": { org:"西南证券", date:"2026-01-19", rating:"买入", eps:0.30, target:3.9, title:"亚太成品油运输龙头，未来有望开启分红" },
-  "603993": { org:"太平洋", date:"2026-05-14", rating:"买入", eps:1.46, target:null, title:"铜金双极战略初现峥嵘，钨金属表现亮眼" }
-}; /*RESEARCH_MAP_MARKER*/
 async function fetchConcepts(code, name){
   const c = (code || '').toString().replace(/\D/g, '');
   if (CONCEPT_MAP[c] && CONCEPT_MAP[c].length) return CONCEPT_MAP[c];
@@ -3948,47 +3903,6 @@ function monthlyFlowHTML(){
   return '<div class="monthly-flow">' + cells + '</div>';
 }
 
-/* ===== 月度复盘面板（1BK_V68.13.1.012 ①）：近 2 个月资金进出 / 做T / 操作标的 Top ===== */
-function monthlyReviewHTML(){
-  /* 按 'YYYY-MM' 聚合：买入额/卖出额/做T笔数/做T收益 */
-  const mon = new Map();
-  const M = k => { if (!mon.has(k)) mon.set(k, { buy:0, sell:0, tN:0, tPnl:0, codes:new Set() }); return mon.get(k); };
-  state.holdings.forEach(h => (h.txs || []).forEach(t => {
-    const d = String(t.date || ''); if (!/^\d{4}-\d{2}/.test(d)) return;
-    const m = M(d.slice(0, 7));
-    const amt = Math.abs(Number(t.amount) || 0);
-    if (t.side === 'buy') m.buy += amt; else m.sell += amt;
-    m.codes.add(h.name || h.code);
-  }));
-  (state.trades || []).forEach(t => {
-    const d = String(t.date || ''); if (!/^\d{4}-\d{2}/.test(d)) return;
-    const m = M(d.slice(0, 7));
-    m.tN++; m.tPnl += calcTrade(t).pnl;
-    m.codes.add(t.name || t.code || '');
-  });
-  if (!mon.size) return '<div class="empty">暂无流水——录入交易后这里按月生成复盘</div>';
-  const keys = [...mon.keys()].sort().slice(-2);   // 近 2 个月
-  const rows = keys.map(k => {
-    const m = mon.get(k);
-    const net = m.buy - m.sell;
-    return '<div class="mr-row"><span class="mr-m">' + k + '</span>' +
-      '<span class="mr-stat">买 <b class="up">' + money(m.buy) + '</b></span>' +
-      '<span class="mr-stat">卖 <b class="down">' + money(m.sell) + '</b></span>' +
-      '<span class="mr-stat">净 <b class="' + (net >= 0 ? 'up' : 'down') + '">' + (net >= 0 ? '+' : '-') + money(Math.abs(net)) + '</b></span>' +
-      '<span class="mr-stat">做T <b class="' + (m.tPnl >= 0 ? 'up' : 'down') + '">' + m.tN + ' 笔 ' + (m.tPnl >= 0 ? '+' : '') + money(m.tPnl) + '</b></span>' +
-      '<span class="mr-codes">' + esc([...m.codes].slice(0, 5).join(' · ')) + (m.codes.size > 5 ? ' 等 ' + m.codes.size + ' 个' : '') + '</span></div>';
-  }).join('');
-  /* 对比：本月 vs 上月 */
-  let cmp = '';
-  if (keys.length === 2){
-    const cur = mon.get(keys[1]), prev = mon.get(keys[0]);
-    const dNet = (cur.buy - cur.sell) - (prev.buy - prev.sell);
-    cmp = '<div class="an-note">本月净投入 <b class="' + (dNet >= 0 ? 'up' : 'down') + '">' + (dNet >= 0 ? '+' : '-') + money(Math.abs(dNet)) + '</b>（较上月' + (dNet >= 0 ? '多投' : '回笼') + '）· 做T收益 ' +
-      (cur.tPnl >= 0 ? '+' : '') + money(cur.tPnl) + '</div>';
-  }
-  return '<div class="monthly-review">' + rows + cmp + '</div>';
-}
-
 /* ===== 每日收盘小结面板（1BK_V68.13.1.012 ②）：最近交易日持仓涨跌 + 近3日变动 + 明日关注 ===== */
 function dailyCloseSummaryHTML(){
   /* 取最近一个有交易/快照的日期 */
@@ -4036,7 +3950,7 @@ function dailyCloseSummaryHTML(){
 
 /* ---------- 渲染：分析中心 ---------- */
 
-/* ===== 盈亏日历 / 周报 / 持仓宽度（1BK_V68.13.1.041）：借鉴养基宝的盈亏日历 + 周报，落地自己的「攒股收息」视图 ===== */
+/* ===== 盈亏日历 / 周报（1BK_V68.13.1.041）：借鉴养基宝的盈亏日历 + 周报，落地自己的「攒股收息」视图 ===== */
 function pnlByDay(){
   const rows = snapshotRows();          // 已按日期升序：[{d, mv, cost, floatPnl, net, div, ts}]
   const map = {};
@@ -4126,28 +4040,6 @@ function calDetailHTML(key){
     '<div class="ds-sub">当日交易（' + txs.length + ' 笔）</div>' + txRows;
 }
 
-function breadthBarHTML(){
-  let up=0, down=0, flat=0, na=0;
-  state.holdings.forEach(h => {
-    if (h.closed) return;
-    const q = state.quotes[qkey(h)];
-    if (!q || !isFinite(q.pct)) { na++; return; }
-    if (q.pct > 0) up++; else if (q.pct < 0) down++; else flat++;
-  });
-  const total = up + down + flat;
-  if (!total) return '<div class="empty">行情未加载——交易时段刷新后显示你的持仓涨/跌/平分布。</div>';
-  const pUp = up/total*100, pDown = down/total*100, pFlat = flat/total*100;
-  return '<div class="breadth"><div class="br-bar">' +
-    '<span class="br-seg up" style="width:' + pUp.toFixed(2) + '%"></span>' +
-    '<span class="br-seg down" style="width:' + pDown.toFixed(2) + '%"></span>' +
-    '<span class="br-seg flat" style="width:' + pFlat.toFixed(2) + '%"></span></div>' +
-    '<div class="br-legend"><span class="up">▲ 涨 ' + up + ' (' + pUp.toFixed(0) + '%)</span>' +
-    '<span class="down">▼ 跌 ' + down + ' (' + pDown.toFixed(0) + '%)</span>' +
-    '<span class="flat">— 平 ' + flat + '</span>' + (na ? '<span class="muted">· 未更新 '+na+'</span>' : '') + '</div>' +
-    '<div class="br-note">你的持仓宽度（实时）· 红涨绿跌，反映「攒股收息」组合当日的冷热分布</div></div>';
-}
-
-
 function renderAnalysis(){
   const box = document.getElementById('analysisBody'); if (!box) return;
   const att = returnAttribution(), ind = industryAgg(), rows = snapshotRows();
@@ -4191,48 +4083,6 @@ function renderAnalysis(){
   const industryHTML = '<div class="an-cols"><div class="an-pie">' + pieSVG(ind.segs) + '</div>' +
     '<div class="an-table"><table class="tbl"><thead><tr><th class="l">行业</th><th>市值</th><th>占比</th><th></th></tr></thead><tbody>' +
     (indTable || '<tr><td colspan="4" class="dim">—</td></tr>') + '</tbody></table></div></div>' + sectorWarn;
-
-  /* 机构研报覆盖（1BK_V68.13.3）：遍历持仓个股，查离线抓取的 RESEARCH_MAP（东财 reportapi 最新研报） */
-  const researchRows = [];
-  state.holdings.forEach(h => {
-    if (h.closed) return;
-    const c = String(h.code || '').replace(/\D/g, '');
-    if (c.length !== 6) return;
-    const et = effType(c, h.type, h.typeLocked);
-    if (et === 'fund') return;                       // 场外基金无研报
-    const r = (typeof RESEARCH_MAP !== 'undefined' && RESEARCH_MAP[c]) || null;
-    const q = state.quotes[qkey(h)] || {};
-    const price = isFinite(Number(q.price)) ? Number(q.price) : NaN;
-    let ups = '—';
-    if (r && r.eps && isFinite(price) && price > 0){
-      const gap = (price - r.eps) / r.eps * 100;     // 现价 vs 一致预期 EPS：正=已超预期，负=仍低于预期
-      ups = '<span class="' + (gap >= 0 ? 'up' : 'down') + '">' + (gap > 0 ? '+' : '') + gap.toFixed(3) + '%</span>';
-    }
-    researchRows.push({
-      h, r,
-      name: esc(h.name || h.code),
-      code: c,
-      rating: r ? '<span class="tag ' + (r.rating === '买入' ? 'buy' : (r.rating === '增持' ? 'hold' : 'neutral')) + '">' + esc(r.rating) + '</span>' : '<span class="dim">无研报</span>',
-      org: r ? esc(r.org) : '—',
-      date: r ? esc(r.date) : '—',
-      eps: r && r.eps ? r.eps.toFixed(3) : '—',
-      target: r && r.target ? r.target.toFixed(3) : '—',
-      title: r ? esc(r.title) : '—',
-      ups
-    });
-  });
-  researchRows.sort((a, b) => (a.r ? 0 : 1) - (b.r ? 0 : 1));   // 有研报的排前面
-  const researchHTML = researchRows.length
-    ? '<div class="research-grid">' + researchRows.map(x =>
-        '<div class="rs-card' + (x.r ? '' : ' dim-card') + '">' +
-          '<div class="rs-h"><b>' + x.name + '</b><span class="mono dim">' + x.code + '</span>' + x.rating + '</div>' +
-          (x.r
-            ? '<div class="rs-m"><span>机构 <b>' + x.org + '</b></span><span>日期 <b>' + x.date + '</b></span></div>' +
-              '<div class="rs-m"><span>一致预期EPS <b class="mono">' + x.eps + '</b></span><span>现价vs预期 <b>' + x.ups + '</b></span><span>目标价 <b class="mono">' + x.target + '</b></span></div>' +
-              '<div class="rs-t" title="' + x.title + '">' + x.title + '</div>'
-            : '<div class="rs-m dim">暂无近期机构研报覆盖</div>') +
-        '</div>').join('') + '</div>'
-    : '<div class="empty" style="padding:8px">当前持仓没有个股（全部为基金/ETF），暂无研报数据</div>';
 
   /* 4) 预警与纪律（只对「当前持仓」标的生效：排除已清仓 closed 标的） */
   let alertCardsHTML = '';
@@ -4328,7 +4178,6 @@ function renderAnalysis(){
     '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>收益归因（IRR vs 成本收益率）</div></div>' +
     '<div class="panel-body">' + attrHTML + '</div></div>' +
     '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>行业 / 板块分布</div>' +
-    '<div class="spacer"></div><button class="btn-sm" id="btnIdentifyAll">批量识别行业</button>' +
     '<button class="btn-sm" id="btnRefreshIndCon" title="重新识别全部持仓的申万行业 + 概念标签（行业=东财数据中心申万一级，概念=离线概念表+名称推断）">刷新行业/概念</button>' +
     '<div class="panel-sub">单一行业 > ' + SECTOR_WARN_PCT + '% 预警 · 仅统计当前持仓标的 · 行业取自申万一级行业（东财数据中心，v68.13.8）</div></div>' +
     '<div class="panel-body">' + industryHTML + '</div></div>' +
@@ -4340,19 +4189,9 @@ function renderAnalysis(){
     '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>盈亏日历</div>' +
     '<div class="panel-sub">每日盈亏热力图（红涨绿跌 · 近 3 个月）· ‹/› 翻月 · 点击有记录的日期看明细 · 数据来自每日净值快照</div></div>' +
     '<div class="panel-body">' + pnlCalendarHTML() + '</div></div>' +
-    '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>月度复盘</div>' +
-    '<div class="panel-sub">近 2 个月资金进出 / 做T收益 / 操作标的（1BK_V68.13.1.012）</div></div>' +
-    '<div class="panel-body">' + monthlyReviewHTML() + '</div></div>' +
-    '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>持仓宽度（实时）</div>' +
-    '<div class="panel-sub">你的持仓当日涨/跌/平家数——低位潜伏的「组合温度计」（红涨绿跌）</div></div>' +
-    '<div class="panel-body">' + breadthBarHTML() + '</div></div>' +
-
     '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>月度资金流水</div>' +
     '<div class="panel-sub">近 12 个月买入/卖出/分红（红=买入 · 绿=卖出 · 净值=买入−卖出）</div></div>' +
     '<div class="panel-body">' + monthlyFlowHTML() + '</div></div>' +
-    '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>机构研报覆盖</div>' +
-    '<div class="panel-sub">东财研报 · 持仓个股最新机构评级与一致预期 · 数据抓取自 2026-08-11（10/14 只被覆盖，海翔药业/ST洲际/山东玻纤等近期无机构研报）</div></div>' +
-    '<div class="panel-body">' + researchHTML + '</div></div>' +
     '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>预警与纪律</div>' +
     '<div class="panel-sub">祖训规则引擎自动盯盘 · 交易时段破线自动通知 · 单标的 > ' + SINGLE_WARN_PCT + '% 预警 · 主力净流出/概念异动实时监测</div></div>' +
     '<div class="panel-body">' + alertHTML + '</div></div>';
@@ -4372,8 +4211,6 @@ function renderAnalysis(){
   loadBenchmarks(view);   /* 手动叠加基准：联网拉指数日K并归一化叠加（缓存1天） */
   const nb = box.querySelector('#btnEnableNotify');
   if (nb) nb.onclick = () => { try { if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') Notification.requestPermission().then(p => toast('浏览器通知' + (p === 'granted' ? '已开启' : '保持关闭'), 'info')); else toast('浏览器通知已开启或不支持', 'info'); } catch(e){ toast('通知开启失败：' + e.message, 'err'); } };
-  const bia = box.querySelector('#btnIdentifyAll');
-  if (bia) bia.onclick = async () => { bia.disabled = true; const t0 = bia.textContent; bia.textContent = '识别中…'; const n = await autoIdentifyIndustries(true); bia.textContent = t0; bia.disabled = false; renderAnalysis(); toast('已按东财申万行业重新识别 ' + n + ' 个标的（基金按名称主题推断）', 'ok'); };
   /* 1BK_V68.14.0 ⑥：行业+概念一键批量刷新（概念优先离线表 CONCEPT_MAP，缺失名称推断，非破坏性） */
   const brc = box.querySelector('#btnRefreshIndCon');
   if (brc) brc.onclick = async () => {
