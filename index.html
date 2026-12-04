@@ -1330,7 +1330,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.27.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.28.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1756,7 +1756,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.27.1.001 · 2026-12-04 14:54 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.28.1.001 · 2026-12-04 15:07 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1818,8 +1818,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.27.1.001';
-const APP_BUILD   = '2026-12-04 14:54';
+const APP_VERSION = '1BK_V68.28.1.001';
+const APP_BUILD   = '2026-12-04 15:07';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -6502,25 +6502,14 @@ function finRiskChecks(d){
     const peSt = d.pe > 100 ? BAD : (F(d.pePct) && d.pePct > 90 ? WARN : OK);
     add('⑦估值','PE（TTM）', peSt, d.pe.toFixed(1) + ' 倍，历史分位 ' + finNum(d.pePct,1) + '%（>100倍触雷 / 分位>90% 警示）');
   }
-  /* ⑧ 应收与存货异动（增速远超营收） */
-  const revYoY = F(a0.TOTALOPERATEREVETZ) ? a0.TOTALOPERATEREVETZ : NaN;
-  const recvYoY = F(bal.ACCOUNTS_RECE_YOY) ? bal.ACCOUNTS_RECE_YOY : NaN;
-  if (F(recvYoY) && F(revYoY)){
-    const diff = recvYoY - revYoY;
-    add('⑧异动','应收账款增速 vs 营收', diff > 20 ? WARN : OK, '应收 +' + recvYoY.toFixed(1) + '% / 营收 +' + revYoY.toFixed(1) + '%（超营收20pp 警示）');
-  } else add('⑧异动','应收账款增速 vs 营收', OK, '应收为零或无同比数据');
-  const invYoY = F(bal.INVENTORY_YOY) ? bal.INVENTORY_YOY : (F(a0.INVENTORY_TR_YOY) ? a0.INVENTORY_TR_YOY : NaN);
-  if (F(invYoY) && F(revYoY)){
-    const diff = invYoY - revYoY;
-    add('⑧异动','存货增速 vs 营收', diff > 20 ? WARN : OK, '存货 +' + invYoY.toFixed(1) + '% / 营收 +' + revYoY.toFixed(1) + '%（超营收20pp 警示）');
-  }
-  /* ⑨ 存贷矛盾 */
+  /* ⑧存贷（v68.27.2：原「应收/存货增速 vs 营收」两行已删——三季报同比 vs 年报口径期错配，
+     且兜底字段 INVENTORY_TR_YOY 实为周转率同比非存货增速，显示数字不可靠，不符合真实有效原则） */
   const cash = F(bal.MONETARYFUNDS) ? bal.MONETARYFUNDS : NaN;
   if (hasIdb && F(cash) && F(eq) && eq > 0){
     const idbEq = debts / eq * 100;
     const dual = cash > debts && idbEq > 30;
-    add('⑨存贷','存贷双高嫌疑', dual ? WARN : OK, '货币资金 ' + n3(cash) + ' / 有息负债 ' + n3(debts) + (dual ? '，资金充裕却高额付息，需甄别' : '，无矛盾'));
-  } else add('⑨存贷','存贷双高嫌疑', OK, '无有息负债，不适用');
+    add('⑧存贷','存贷双高嫌疑', dual ? WARN : OK, '货币资金 ' + n3(cash) + ' / 有息负债 ' + n3(debts) + (dual ? '，资金充裕却高额付息，需甄别' : '，无矛盾'));
+  } else add('⑧存贷','存贷双高嫌疑', OK, '无有息负债，不适用');
 
   return R;
 }
