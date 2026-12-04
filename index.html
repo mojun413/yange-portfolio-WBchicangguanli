@@ -292,6 +292,16 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .fin-table tbody tr.fin-q td:first-child{border-left:3px solid var(--accent)}
 .fin-q-badge{display:inline-block;font-size:9px;font-weight:700;color:#fff;background:var(--accent);
   padding:1px 6px;border-radius:999px;vertical-align:1px;margin-left:3px}
+/* 公告速查（v68.35）：日期 + 标题行，雷词行红色左边框 */
+.fin-anns{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.fin-anns .fa-row{display:flex;align-items:baseline;gap:8px;font-size:11.5px;line-height:1.55;padding:5px 9px;
+  border:1px solid var(--line);border-left:3px solid var(--line);border-radius:7px;text-decoration:none;color:var(--text);transition:.15s}
+.fin-anns .fa-row:hover{border-color:var(--accent-2)}
+.fin-anns .fa-row.risk{border-left-color:#e5484d}
+.fin-anns .fa-date{color:var(--muted);flex-shrink:0;font-variant-numeric:tabular-nums;font-size:11px}
+.fin-anns .fa-title{flex:1;min-width:0}
+.fin-anns .fa-row.risk .fa-title{font-weight:600}
+.fin-anns .fa-tag{flex-shrink:0;font-size:9px;font-weight:700;color:#e5484d;background:rgba(229,72,77,.12);padding:1px 6px;border-radius:999px}
 .fin-table td.up{color:var(--up)} .fin-table td.down{color:var(--down)}
 .fin-note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px;padding:9px 12px;background:var(--panel-2);border-radius:8px}
 /* 避雷 / 估值体检行 */
@@ -1292,7 +1302,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.34.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.35.1.001</span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1696,7 +1706,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.34.1.001 · 2026-12-04 15:46 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.35.1.001 · 2026-12-04 15:58 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1758,8 +1768,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.34.1.001';
-const APP_BUILD   = '2026-12-04 15:46';
+const APP_VERSION = '1BK_V68.35.1.001';
+const APP_BUILD   = '2026-12-04 15:58';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -6026,12 +6036,13 @@ async function fetchFinanceData(code){
     finFetchJSON('https://push2.eastmoney.com/api/qt/stock/get?secid=' + sid.secid + '&fields=f57,f58,f162,f167,f116,f117,f26'),
     finFetchJSON(DC + 'reportName=RPT_F10_FINANCE_GBALANCE&columns=REPORT_DATE_NAME,GOODWILL,MONETARYFUNDS,SHORT_LOAN,LONG_LOAN,BOND_PAYABLE,NONCURRENT_LIAB_1YEAR,TOTAL_EQUITY,ACCOUNTS_RECE,ACCOUNTS_RECE_YOY,INVENTORY_YOY&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=1&sortColumns=REPORT_DATE&sortTypes=-1&source=HSF10&client=PC'),
     finFetchJSON(DW + 'reportName=RPT_CSDC_LIST&columns=INDUSTRY,INDUSTRY_CODE,PLEDGE_RATIO,TRADE_DATE&filter=(SECUCODE%3D%22' + code + sid.suf + '%22)&pageNumber=1&pageSize=1&sortColumns=TRADE_DATE&sortTypes=-1'),
-    /* 近一年日K（算 52 周高低/阶段位置）+ 全部行业板块（算行业平均动态PE） */
+    /* 近一年日K（算 52 周高低/阶段位置）+ 全部行业板块（算行业平均动态PE）+ 公告速查（v68.35） */
     klineJsonp((sid.mkt === '1' ? 'sh' : 'sz') + code, 'day', 280).then(data => parseKline(data, (sid.mkt === '1' ? 'sh' : 'sz') + code, 'day')),
     finFetchJSON('https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=600&po=1&np=1&fltt=2&invt=2&fid=f12&fs=m:90+t:2&fields=f12,f14,f9'),
+    finFetchJSON('https://np-anotice-stock.eastmoney.com/api/security/ann?sr=-1&page_size=20&page_index=1&ann_type=A&client_source=web&stock_list=' + code + '&f_node=0&s_node=0'),
   ]);
   const got = i => (settled[i] && settled[i].status === 'fulfilled') ? settled[i].value : null;
-  const finJ = got(0), valJ = got(1), histJ = got(2), quoteJ = got(3), balJ = got(4), plJ = got(5), kJ = got(6), bdJ = got(7);
+  const finJ = got(0), valJ = got(1), histJ = got(2), quoteJ = got(3), balJ = got(4), plJ = got(5), kJ = got(6), bdJ = got(7), annJ = got(8);
   if (!finJ && !valJ && !histJ) throw new Error('财报数据源均不可达，请稍后重试');
   const all = (finJ && finJ.result && finJ.result.data) || [];
   const annual = all.filter(r => /年报/.test(String(r.REPORT_DATE_NAME || ''))).slice(0, 5);
@@ -6078,9 +6089,15 @@ async function fetchFinanceData(code){
   /* 最新年份全部报告期（v68.32）：最新报告期所在年份的一季报/中报/三季报/年报，供走势表整组高亮 */
   const ym = latest ? String(latest.REPORT_DATE_NAME || '').match(/^(\d{4})/) : null;
   const yearReports = (latest && ym) ? all.filter(r => String(r.REPORT_DATE_NAME || '').indexOf(ym[1]) === 0).slice(0, 5) : [];
+  /* 公告速查（v68.35）：东财公告真实标题，雷词前端高亮 */
+  const anns = ((annJ && annJ.data && annJ.data.list) || []).map(a => ({
+    art: a.art_code || '',
+    title: String(a.title_ch || a.title || ''),
+    date: String(a.notice_date || '').slice(0, 10)
+  })).filter(a => a.art && a.title);
   return {
     name: qd.f58 || '', code,
-    latest, annual, yearReports, bal, pledgeRatio: (plg && isFinite(plg.PLEDGE_RATIO)) ? plg.PLEDGE_RATIO : NaN, pledgeDate: (plg && plg.TRADE_DATE) || '',
+    latest, annual, yearReports, anns, bal, pledgeRatio: (plg && isFinite(plg.PLEDGE_RATIO)) ? plg.PLEDGE_RATIO : NaN, pledgeDate: (plg && plg.TRADE_DATE) || '',
     listYears,
     pe: peNow, pb: pbNow,
     peQuoteSrc: (isFinite(qd.f162) && qd.f162 > 0) ? qd.f162 / 100 : NaN,   /* push2 双源校验用 */
@@ -6139,6 +6156,8 @@ function renderFinanceHTML(d){
   try { h += finRiskHTML(d); } catch(e){}
   /* 📐 估值体检：7 问估值分析（v68.26） */
   try { h += finValHTML(d); } catch(e){}
+  /* 📢 公告速查（v68.35）：东财公告真实标题，减持/问询/立案等雷词红色高亮，点击看详情 */
+  try { h += finAnnsHTML(d); } catch(e){}
   const lossYears = annual.filter(r => isFinite(r.PARENTNETPROFIT) && r.PARENTNETPROFIT < 0).length;
   h += '<div class="fin-note">' +
     '① 近三年是否亏损：<b>' + (lossYears ? lossYears + ' 个年报亏损' : '未发现年报亏损') + '</b>　' +
@@ -6403,6 +6422,25 @@ function finFmtYi(v){
   if (a >= 1e8) return (v/1e8).toFixed(2) + '亿';
   if (a >= 1e4) return (v/1e4).toFixed(1) + '万';
   return Number(v).toFixed(0);
+}
+/* ============ 公告速查（v68.35）：东财公告接口真实标题，雷词高亮，点击跳详情 ============ */
+function finAnnsHTML(d){
+  const list = (Array.isArray(d.anns) ? d.anns : []).slice(0, 12);
+  if (!list.length) return '';
+  const RISK = /(减持|质押|问询函|立案|警示函|处罚|违规|诉讼|仲裁|冻结|退市风险|终止上市|逾期|违约|非标准|无法表示意见|保留意见|否定意见|商誉减值|计提减值)/;
+  let h = '';
+  h += '<div class="fin-sec">📢 公告速查<span class="fs-cnt">东财公告 · 近 12 条 · 红边=含雷词，点击看原文</span></div>';
+  h += '<div class="fin-anns">';
+  list.forEach(a => {
+    const risk = RISK.test(a.title);
+    h += '<a class="fa-row' + (risk ? ' risk' : '') + '" target="_blank" rel="noopener noreferrer" href="https://data.eastmoney.com/notices/detail/' + esc(d.code) + '/' + esc(a.art) + '.html">' +
+      '<span class="fa-date">' + a.date + '</span>' +
+      '<span class="fa-title">' + esc(a.title) + '</span>' +
+      (risk ? '<span class="fa-tag">雷词</span>' : '') +
+    '</a>';
+  });
+  h += '</div>';
+  return h;
 }
 function finRiskHTML(d){
   /* v68.27：无数据源的「需人工」项不再渲染（finRiskChecks 内部仍保留 na 供打分/结论用） */
