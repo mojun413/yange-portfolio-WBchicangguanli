@@ -1251,7 +1251,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.41.1.001<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.001<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1657,7 +1657,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.41.1.001 · 2026-12-07 20:57 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.001 · 2026-12-07 21:13 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1721,8 +1721,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.41.1.001';
-const APP_BUILD   = '2026-12-07 20:57';
+const APP_VERSION = '1BK_V68.42.1.001';
+const APP_BUILD   = '2026-12-07 21:13';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -1836,7 +1836,7 @@ function initNav(){
     toast('正在测试 DeepSeek 连接…', 'info');
     try {
       const cfg = finAIConfig();
-      const txt = await callDeepSeek({ sys:'你是测试助手', user:'只回复两个字：正常' }, cfg.key);
+      const txt = await callAI({ sys:'你是测试助手', user:'只回复两个字：正常' }, cfg.provider);
       toast('DeepSeek 连接正常：' + String(txt).trim().slice(0, 20), 'ok');
     } catch(e){ toast('连接失败：' + e.message, 'err'); }
   });
@@ -2042,8 +2042,19 @@ const DEFAULT_SETTINGS = {
     { ic:'🧘', t:'学会空仓', d:'等待股灾，现金也是仓位' }
   ],
   creedHero: { main:'弱水三千，只取一瓢', tilde:'，别贪~', sub:'逆向价值 · 攒股收息 · 分批建仓 · 纪律交易 · 学会空仓' },
-  /* v68.41：财报 AI 解读（DeepSeek，纯前端直连；key 存本机 localStorage，随备份/云同步） */
-  ai: { provider:'deepseek', key:'sk-990760e6e0f0405c9e79d9352bcba870', model:'deepseek-chat', enabled:true }
+  /* v68.42：财报 AI 解读（双 provider：ModelScope 免费主力 / DeepSeek 备用；纯前端直连，key 存本机） */
+  ai: {
+    provider:'modelscope',                    /* 默认主力：ModelScope 免费额度 */
+    model:'Qwen/Qwen3.5-27B',                 /* 实测可用、非推理、约4秒 */
+    keys:{ modelscope:'', deepseek:'' },   /* 不内嵌 Key：GitHub 机密扫描会拦截；请在设置页 AI 设置中填写（仅存本机） */
+    modelSel:{ modelscope:'Qwen/Qwen3.5-27B', deepseek:'deepseek-chat' },  /* 各 provider 当前模型 */
+    models:{
+      modelscope:['Qwen/Qwen3.5-27B','Qwen/Qwen3.5-35B-A3B','Qwen/Qwen3.8-27B','Qwen/Qwen3.8-Flash-Next','ZhipuAI/GLM-4.7-Flash','deepseek-ai/DeepSeek-V4-Pro'],
+      deepseek:['deepseek-chat','deepseek-reasoner']
+    },
+    baseUrls:{ modelscope:'https://api-inference.modelscope.cn/v1/chat/completions', deepseek:'https://api.deepseek.com/chat/completions' },
+    enabled:true
+  }
 };
 
 function load(key, def){
@@ -6126,8 +6137,18 @@ function finAnnsHTML(d){
    L1 数据解读：把真实数字转大白话；L2 结构化推断：按优势/隐患/估值/结论四段组织。
    硬约束：只引用 buildAIPrompt 提供的真实数据，禁止新增任何数字/外部事实；缺数据明说「数据缺失」。 */
 function finAIConfig(){
+  const def = DEFAULT_SETTINGS.ai || {};
   const cfg = (state.settings || {}).ai || {};
-  return Object.assign({}, DEFAULT_SETTINGS.ai || {}, cfg);
+  /* v68.42：深合并 keys/models/baseUrls（用户改了 DeepSeek key 不应丢 ModelScope key） */
+  return {
+    provider: cfg.provider || def.provider,
+    model: cfg.model || def.model,
+    enabled: cfg.enabled !== undefined ? cfg.enabled : def.enabled,
+    keys: Object.assign({}, def.keys || {}, cfg.keys || {}),
+    models: Object.assign({}, def.models || {}, cfg.models || {}),
+    modelSel: Object.assign({}, def.modelSel || {}, cfg.modelSel || {}),
+    baseUrls: Object.assign({}, def.baseUrls || {}, cfg.baseUrls || {})
+  };
 }
 /* 设置页：DeepSeek AI 配置弹窗（key 仅存本机 settings，随备份/云同步） */
 function openAIConfig(){
@@ -6137,14 +6158,25 @@ function openAIConfig(){
   mask = document.createElement('div');
   mask.id = 'aiCfgMask';
   mask.className = 'modal-mask';
-  mask.innerHTML = '<div class="modal" style="max-width:520px">' +
-    '<h3>财报 AI 解读 · DeepSeek 设置</h3>' +
-    '<div class="fin-note" style="margin:0 0 12px">AI 只解读财报面板已抓取的真实数据（东财 F10 等），不新增任何数字。Key 仅存本机浏览器 localStorage，随 JSON 备份 / 手动云同步；<b>请勿把含 Key 的备份发到公开渠道</b>。</div>' +
-    '<div class="field" style="margin-bottom:10px"><label class="fl">API Key</label>' +
-      '<input id="aiKey" type="password" value="' + esc(cfg.key || '') + '" placeholder="sk-..." style="width:100%;padding:8px 10px"></div>' +
-    '<div class="field" style="margin-bottom:10px"><label class="fl">模型</label>' +
-      '<select id="aiModel" style="width:100%;padding:8px 10px">' +
-        ['deepseek-chat','deepseek-reasoner'].map(m => '<option value="' + m + '"' + (cfg.model === m ? ' selected' : '') + '>' + m + (m === 'deepseek-chat' ? '（快，推荐）' : '（深度思考，慢）') + '</option>').join('') +
+  const provOpt = (v, label) => '<option value="' + v + '"' + (cfg.provider === v ? ' selected' : '') + '>' + label + '</option>';
+  mask.innerHTML = '<div class="modal" style="max-width:560px">' +
+    '<h3>财报 AI 解读 · 双通道设置</h3>' +
+    '<div class="fin-note" style="margin:0 0 12px">AI 只解读财报面板已抓取的真实数据（东财 F10 等），不新增任何数字。<b>ModelScope = 免费主力</b>（每日 250 魔粒；需绑定阿里云实名），<b>DeepSeek = 备用</b>（主力失败自动切换）。Key 仅存本机浏览器，随 JSON 备份 / 手动云同步；请勿把含 Key 的备份发到公开渠道。</div>' +
+    '<div class="field" style="margin-bottom:10px"><label class="fl">主力通道</label>' +
+      '<select id="aiProvider" style="width:100%;padding:8px 10px">' +
+        provOpt('modelscope','ModelScope 魔搭（免费主力，推荐）') + provOpt('deepseek','DeepSeek（备用，付费）') +
+      '</select></div>' +
+    '<div class="field" style="margin-bottom:10px"><label class="fl">ModelScope Key（ms- 开头）</label>' +
+      '<input id="aiKeyMs" type="password" value="' + esc(cfg.keys.modelscope || '') + '" placeholder="ms-..." style="width:100%;padding:8px 10px"></div>' +
+    '<div class="field" style="margin-bottom:10px"><label class="fl">ModelScope 模型</label>' +
+      '<select id="aiModelMs" style="width:100%;padding:8px 10px">' +
+        cfg.models.modelscope.map(m => '<option value="' + esc(m) + '"' + (cfg.modelSel.modelscope === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('') +
+      '</select></div>' +
+    '<div class="field" style="margin-bottom:10px"><label class="fl">DeepSeek Key（sk- 开头，备用）</label>' +
+      '<input id="aiKeyDs" type="password" value="' + esc(cfg.keys.deepseek || '') + '" placeholder="sk-..." style="width:100%;padding:8px 10px"></div>' +
+    '<div class="field" style="margin-bottom:10px"><label class="fl">DeepSeek 模型</label>' +
+      '<select id="aiModelDs" style="width:100%;padding:8px 10px">' +
+        cfg.models.deepseek.map(m => '<option value="' + esc(m) + '"' + (cfg.modelSel.deepseek === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('') +
       '</select></div>' +
     '<div class="mf"><button class="btn-sm" id="aiCfgCancel">取消</button>' +
       '<button class="btn-primary btn-sm" id="aiCfgSave">保存</button></div></div>';
@@ -6153,13 +6185,21 @@ function openAIConfig(){
   mask.querySelector('#aiCfgCancel').onclick = close;
   mask.addEventListener('mousedown', e => { if (e.target === mask) close(); });
   mask.querySelector('#aiCfgSave').onclick = () => {
-    const key = (mask.querySelector('#aiKey').value || '').trim();
-    const model = mask.querySelector('#aiModel').value;
-    state.settings.ai = Object.assign({}, finAIConfig(), { key, model, enabled: !!key });
+    const provider = mask.querySelector('#aiProvider').value;
+    const keyMs = (mask.querySelector('#aiKeyMs').value || '').trim();
+    const keyDs = (mask.querySelector('#aiKeyDs').value || '').trim();
+    const modelMs = mask.querySelector('#aiModelMs').value;
+    const modelDs = mask.querySelector('#aiModelDs').value;
+    state.settings.ai = Object.assign({}, finAIConfig(), {
+      provider, enabled: !!(keyMs || keyDs),
+      keys:{ modelscope:keyMs, deepseek:keyDs },
+      modelSel:{ modelscope:modelMs, deepseek:modelDs }
+    });
     persist.settings();
     const desc = document.getElementById('aiCfgDesc');
-    if (desc) desc.textContent = key ? ('已配置 DeepSeek（' + model + '）· Key 已保存到本机 · AI 只解读真实数据，非投资建议') : '未配置 Key — 财报页 AI 解读不可用';
-    close(); toast(key ? 'AI 配置已保存' : '已清空 AI Key', 'ok');
+    if (desc) desc.textContent = '主力：' + (provider === 'modelscope' ? 'ModelScope 免费' : 'DeepSeek') + ' · 备用：' +
+      (provider === 'modelscope' ? 'DeepSeek' : 'ModelScope') + ' · 主备自动降级 · AI 只解读真实数据';
+    close(); toast('AI 双通道配置已保存', 'ok');
   };
 }
 
@@ -6201,30 +6241,56 @@ function buildAIPrompt(d){
     '6. 使用简体中文，语气客观克制，不夸大。';
   return { sys, user: '以下为真实财报数据，请按规则输出四段解读：\n' + rows.join('\n') };
 }
-/* 调用 DeepSeek（OpenAI 兼容 /chat/completions，浏览器直连） */
-async function callDeepSeek(prompt, keyOverride){
+/* 调用 AI（v68.42：ModelScope 主力 / DeepSeek 备用，均 OpenAI 兼容 /chat/completions，浏览器直连）
+   provider 可传 'modelscope'/'deepseek'；主力失败时上层可自动降级到备用 */
+async function callAI(prompt, providerOverride){
   const cfg = finAIConfig();
-  const key = (keyOverride || cfg.key || '').trim();
-  if (!key) throw new Error('未配置 DeepSeek API Key，请在设置页「财报 AI 解读 → AI 设置」中填写');
+  const provider = providerOverride || cfg.provider || 'modelscope';
+  const key = (cfg.keys && cfg.keys[provider] || '').trim();
+  const url = (cfg.baseUrls && cfg.baseUrls[provider]) || '';
+  const label = provider === 'modelscope' ? 'ModelScope' : 'DeepSeek';
+  if (!key) throw new Error('未配置 ' + label + ' Key，请在设置页「财报 AI 解读 → AI 设置」中填写');
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 60000);
   try {
-    const resp = await fetch('https://api.deepseek.com/chat/completions', {
+    const resp = await fetch(url, {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
-      body: JSON.stringify({ model: cfg.model || 'deepseek-chat',
+      body: JSON.stringify({ model: (cfg.modelSel && cfg.modelSel[provider]) || cfg.model,
         messages:[ {role:'system', content:prompt.sys}, {role:'user', content:prompt.user} ],
         temperature: 0.3, max_tokens: 1200, stream: false }),
       signal: ctl.signal
     });
     const txt = await resp.text();
-    if (!resp.ok) throw new Error('DeepSeek HTTP ' + resp.status + '：' + txt.slice(0, 200));
+    if (!resp.ok) throw new Error(label + ' HTTP ' + resp.status + '：' + txt.slice(0, 200));
     const j = JSON.parse(txt);
     const out = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-    if (!out) throw new Error('接口返回无内容：' + txt.slice(0, 200));
+    if (!out) throw new Error(label + ' 接口返回无内容：' + txt.slice(0, 200));
     return out;
   } finally { clearTimeout(timer); }
 }
+/* 主备降级：先主力 provider，失败自动切另一个（ModelScope↔DeepSeek） */
+async function aiCallWithFallback(prompt){
+  const cfg = finAIConfig();
+  const primary = cfg.provider || 'modelscope';
+  const backup = primary === 'modelscope' ? 'deepseek' : 'modelscope';
+  const hasKey = p => !!(cfg.keys && cfg.keys[p] && cfg.keys[p].trim());
+  if (!hasKey(primary) && !hasKey(backup)) throw new Error('未配置任何 AI Key，请在设置页填写 ModelScope 或 DeepSeek Key');
+  if (!hasKey(primary)) return await callAI(prompt, backup);
+  try {
+    return await callAI(prompt, primary);
+  } catch (e){
+    if (!hasKey(backup)) throw e;
+    try {
+      const text = await callAI(prompt, backup);
+      toast('主力 AI（' + (primary === 'modelscope' ? 'ModelScope' : 'DeepSeek') + '）失败，已自动切换备用', 'warn');
+      return text;
+    } catch (e2){ throw new Error('主备 AI 均失败：' + e.message + ' / ' + e2.message); }
+  }
+}
+/* 兼容别名（保留旧名供测试/外部调用） */
+async function callDeepSeek(prompt){ return await aiCallWithFallback(prompt); }
+
 /* 极简 Markdown → HTML（只处理标题段/列表/粗体/换行，防注入先 esc） */
 function finAIRender(text){
   const lines = String(text || '').split('\n');
@@ -6319,7 +6385,7 @@ async function openFinanceDialog(code, nameOverride){
           aiBox.innerHTML = '<div class="fa-empty"><span class="spin"></span> 正在把真实财报数据交给 DeepSeek 解读（约 10-30 秒）…</div>';
           try {
             const prompt = buildAIPrompt(finData);
-            const text = await callDeepSeek(prompt);
+            const text = await aiCallWithFallback(prompt);
             finAICacheSet(finData, text);
             aiBox.innerHTML = finAIRender(text);
           } catch (err){
