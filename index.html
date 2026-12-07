@@ -152,6 +152,10 @@ body{
 }
 .ver-chip:hover{background:#f3e4d6;border-color:rgba(181,86,58,.30);transform:translateY(-1px)}
 .ver-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.18)}
+/* 双端部署标记：版本号后的小胶囊，标识该版本已走 GitHub Pages + CloudStudio 双端发布流程（v68.39） */
+.ver-deploy-tag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;
+  background:rgba(34,197,94,.13);color:#15803d;border:1px solid rgba(34,197,94,.28);
+  font-size:9.5px;font-weight:700;letter-spacing:.2px;vertical-align:1px;line-height:1.5}
 .status{font-size:12px;color:var(--muted);white-space:nowrap}
 .status b{color:var(--text);font-weight:600}
 .tb-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -1231,7 +1235,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.38.1.001</span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.39.1.001<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1635,7 +1639,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.38.1.001 · 2026-12-07 19:54 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.39.1.001 · 2026-12-07 20:03 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1697,8 +1701,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.38.1.001';
-const APP_BUILD   = '2026-12-07 19:54';
+const APP_VERSION = '1BK_V68.39.1.001';
+const APP_BUILD   = '2026-12-07 20:03';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -1902,14 +1906,15 @@ function toast(msg, type){
    顶栏徽章 / 设置页「版本信息」/ 设置页「关于本工具」三处同步显示；点击徽章弹出完整构建信息。
    （原「侧栏底部 sfVer」已随 v53.25 侧栏移除而消失，v68.38 清理死引用） */
 function setVersionUI(){
-  const full = APP_VERSION + ' · ' + APP_BUILD + ' 构建 · 构建时自动递增';
+  const full = APP_VERSION + ' · ' + APP_BUILD + ' 构建 · 已双端部署（GitHub Pages + CloudStudio）';
   const chip = document.getElementById('verChip');
   if (chip){
-    chip.textContent = APP_VERSION;
-    chip.onclick = () => toast(full + '（点击右侧「刷新」可确认数据也最新）');
+    /* v68.39：版本号后加「双端部署」标记，一眼确认当前版本已走双端发布流程 */
+    chip.innerHTML = APP_VERSION + '<span class="ver-deploy-tag" title="此版本已同步部署到 GitHub Pages + CloudStudio 双端">双端部署</span>';
+    chip.onclick = () => toast(full + '（两端版本号一致即为双端已更新）');
   }
   const info = document.getElementById('verInfo');
-  if (info) info.textContent = APP_VERSION + ' · ' + APP_BUILD + ' · 每次发布自动递增，刷新页面即可确认是否最新';
+  if (info) info.textContent = APP_VERSION + ' · ' + APP_BUILD + ' · 已双端部署 · 每次发布自动递增，刷新页面即可确认是否最新';
   /* v53.27：设置页"关于本工具"区块版本号同步 */
   const about = document.getElementById('aboutVer');
   if (about) about.textContent = APP_VERSION;
