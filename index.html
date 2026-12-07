@@ -1251,7 +1251,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.003<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.004<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1464,6 +1464,18 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
           #page-analysis .empty{padding:24px;text-align:center;color:var(--txt-2);font-size:13px;line-height:1.6}
         </style>
         <div id="analysisBody"></div>
+
+        <!-- A2 持仓体检日报：组合视角（全用本地真实数字，不拉额外接口） -->
+        <div class="panel" id="aiPortPanel">
+          <div class="panel-head">
+            <div class="panel-title">🤖 持仓体检日报<span class="panel-sub">组合视角 · 持仓量/摊薄成本/浮盈/集中度/行业暴露 · 手动触发</span></div>
+            <div class="spacer"></div>
+            <button class="btn-sm btn-primary" id="btnAiPort">生成体检日报</button>
+          </div>
+          <div class="fin-ai">
+            <div class="fa-body" id="aiPortBody"><div class="fa-empty">尚未生成 · 数据全取自本机记账与已抓行情，AI 不新增任何数字</div></div>
+          </div>
+        </div>
       </section>
 
       <!-- ========== 页：仓位管理 ========== -->
@@ -1595,6 +1607,18 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
               <button class="btn-sm" id="btnAddCreedRule" style="margin-top:10px">＋ 新增一条纪律</button>
             </div>
 
+            <!-- A1 心法合规裁判：AI 对照心法逐条体检当前持仓（仅手动触发，不后台烧额度） -->
+            <div class="creed-sec">
+              <div class="creed-sec-t"><span class="dot"></span>AI 纪律体检 · 对照心法逐条判定 <span class="creed-edit-hint">喂给你上面写的纪律 + 当前持仓真实数字 · 缺数据会明说</span></div>
+              <div class="fin-ai" id="creedAiPanel">
+                <div class="fa-head">
+                  <div class="fa-note">把「你写的心法」与「当前持仓的摊薄成本 / 持有天数 / 浮盈 / 仓位占比」一起交给 AI，逐条判 <b>合规 · 观察 · 违规</b>，并指出最该处理的一件事。</div>
+                  <button class="btn-sm btn-primary" id="btnCreedAi">生成纪律体检</button>
+                </div>
+                <div class="fa-body" id="creedAiBody"><div class="fa-empty">尚未生成 · 数据全取自本机记账，AI 只判不改数</div></div>
+              </div>
+            </div>
+
               <div class="creed-sec-t"><span class="dot"></span>买卖纪律 · 止盈 / 止损 / 卖出信号 <span class="creed-edit-hint">直接点数字即可编辑（自动联动到「预警与纪律」面板）</span></div>
               <div class="creed-deal" id="zuxunDealCards"><!-- 由 renderZuxunDealCards() 动态渲染 --></div>
             </div>
@@ -1657,7 +1681,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.003 · 2026-12-07 21:28 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.004 · 2026-12-07 21:44 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1721,8 +1745,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.42.1.003';
-const APP_BUILD   = '2026-12-07 21:28';
+const APP_VERSION = '1BK_V68.42.1.004';
+const APP_BUILD   = '2026-12-07 21:44';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -6326,8 +6350,9 @@ async function aiCallWithFallback(prompt){
 /* 兼容别名（保留旧名供测试/外部调用） */
 async function callDeepSeek(prompt){ return await aiCallWithFallback(prompt); }
 
-/* 极简 Markdown → HTML（只处理标题段/列表/粗体/换行，防注入先 esc） */
-function finAIRender(text){
+/* 极简 Markdown → HTML（只处理标题段/列表/粗体/换行，防注入先 esc）
+   srcLabel 可选：自定义底部数据来源声明（A1/A2 面板用），不传则用财报默认文案 */
+function finAIRender(text, srcLabel){
   const lines = String(text || '').split('\n');
   let h = '', listOpen = false, blockOpen = false;
   const closeList = () => { if (listOpen){ h += '</ul>'; listOpen = false; } };
@@ -6350,13 +6375,209 @@ function finAIRender(text){
     }
   });
   closeBlock();
-  h += '<div class="fa-src">数据来源：东方财富 F10 / 估值 / 公告接口真实字段 · AI 仅作文字解读，未新增任何数字 · 非投资建议</div>';
+  h += '<div class="fa-src">' + esc(srcLabel || '数据来源：东方财富 F10 / 估值 / 公告接口真实字段 · AI 仅作文字解读，未新增任何数字 · 非投资建议') + '</div>';
   return h;
 }
 /* 会话内缓存：同代码同数据不重复扣费 */
 function finAICacheKey(d){ return 'finai_' + d.code + '_' + String((d.latest||{}).REPORT_DATE_NAME || '') + '_' + String(d.histN || 0); }
 function finAICached(d){ try { return sessionStorage.getItem(finAICacheKey(d)) || ''; } catch(e){ return ''; } }
 function finAICacheSet(d, text){ try { sessionStorage.setItem(finAICacheKey(d), text); } catch(e){} }
+
+/* ==================== A1 心法合规裁判 / A2 持仓体检日报（v68.42.1.004） ====================
+   共同前提：只喂本机已有的真实记账数据（持仓量 / 摊薄成本 / 持有天数 / 浮盈 / 仓位占比 / 行业分布），
+   不拉新接口、不生成新数字；prompt 内硬约束「缺数据必须写数据缺失」，禁止预测涨跌。 */
+
+/* 持有天数 = 最早一笔有效买入（side=buy 且份额>0）距今天数；无买入记录 → NaN（不猜 0） */
+function holdingDays(h){
+  let first = '';
+  (h.txs || []).forEach(t => {
+    if (t.side !== 'buy') return;
+    if ((Number(t.shares) || 0) <= 1e-9) return;
+    const d = String(t.date || '');
+    if (!d) return;
+    if (!first || d < first) first = d;
+  });
+  if (!first) return NaN;
+  const a = new Date(first + 'T00:00:00');
+  if (isNaN(a.getTime())) return NaN;
+  return Math.max(0, Math.floor((Date.now() - a.getTime()) / 86400000));
+}
+/* 体检原子数据：只含当前持仓（排除已清仓 / 零股），摊薄成本口径 */
+function holdingAuditRows(){
+  const rows = [];
+  let totalMv = 0, totalCost = 0;
+  (state.holdings || []).forEach(h => {
+    if (h.closed) return;
+    const c = calcHolding(h);
+    if (!(c.shares > 1e-8)) return;
+    const q = state.quotes[qkey(h)] || {};
+    const r = {
+      code: String(h.code || ''), name: String(h.name || ''),
+      type: typeLabel(String(h.code || ''), h.type || 'stock', h.typeLocked),
+      days: holdingDays(h), shares: c.shares,
+      cost: c.spreadAvg, price: c.price, mv: c.mv, floatPnl: c.floatPnl, baseCost: c.spreadCost,
+      roi: (isFinite(c.floatPnl) && isFinite(c.spreadCost) && c.spreadCost > 0) ? c.floatPnl / c.spreadCost * 100 : NaN,
+      full: Number(h.fullAmount) || 0,
+      industry: String(h.industry || '').trim(),
+      todayPct: isFinite(q.pct) ? q.pct : NaN
+    };
+    if (isFinite(r.mv)) totalMv += r.mv;
+    if (isFinite(c.spreadCost)) totalCost += c.spreadCost;
+    rows.push(r);
+  });
+  rows.forEach(r => { r.w = (totalMv > 0 && isFinite(r.mv)) ? r.mv / totalMv * 100 : NaN; });
+  rows.sort((a, b) => (b.mv || 0) - (a.mv || 0));
+  return { rows, totalMv, totalCost };
+}
+/* 数字格式化：缺失一律「数据缺失」，绝不用 0 冒充 */
+function aiNum(v, dec){ return (v != null && isFinite(v)) ? Number(v).toFixed(dec === undefined ? 2 : dec) : '数据缺失'; }
+function aiYuan(v){
+  if (v == null || !isFinite(v)) return '数据缺失';
+  return Math.abs(v) >= 1e4 ? (v / 1e4).toFixed(2) + '万' : Math.round(v) + '元';
+}
+/* 轻量签名：仅用于结果缓存键，避免同一份数据重复扣额度 */
+function aiSig(str){
+  let h = 0; const s = String(str || '');
+  for (let i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) | 0; }
+  return (h >>> 0).toString(36);
+}
+function aiPanelCacheGet(k){ try { return sessionStorage.getItem(k) || ''; } catch(e){ return ''; } }
+function aiPanelCacheSet(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} }
+
+/* A1：纪律原文 + 持仓真实字段 */
+function buildCreedAuditPrompt(){
+  const rules = getCreedRules();
+  const { rows, totalMv, totalCost } = holdingAuditRows();
+  const sys = '你是严格执行纪律的交易纪律审计员。用户会提供他自己写的「心法纪律」原文，以及他当前真实持仓的记账数据。\n' +
+    '硬性规则：\n' +
+    '1. 只能依据用户给出的规则原文与持仓数字判断，严禁新增任何数字、行情、新闻、财报或外部事实。\n' +
+    '2. 若某条规则无法用给出的数据判定，必须写「无法从现有数据判定」，不得猜测；某只标的某项标注「数据缺失」时同样明说，不得编造。\n' +
+    '3. 每条结论后面必须紧跟支撑它的具体标的名称与数字。\n' +
+    '4. 输出四段，每段以【标题】开头，段内每条以 - 开头单独一行：\n' +
+    '【总体】用 1-2 句说明当前持仓对纪律的整体符合度\n' +
+    '【逐条判定】每条纪律占一行，格式「规则标题 → 合规 / 观察 / 违规 · 依据（标的+数字）」；完全没涉及的写「本项无冲突」\n' +
+    '【最该处理的 1 件事】只给 1 条，挑最紧急的违规项，说明是哪只标的、违反哪条、具体数字\n' +
+    '【提醒】不超过 30 字，只提醒纪律边界\n' +
+    '5. 这是纪律自查报告，不是投资建议，不要预测涨跌。使用简体中文，语气克制。';
+  let u = '【我的心法纪律】（共 ' + rules.length + ' 条）\n';
+  rules.forEach((r, i) => { u += (i + 1) + '. ' + r.t + '：' + r.d + '\n'; });
+  u += '\n【当前持仓】（共 ' + rows.length + ' 只，按市值降序；成本为摊薄成本口径，分红已抵减）\n';
+  rows.forEach((r, i) => {
+    u += (i + 1) + '. ' + r.name + '(' + r.code + ') ' + r.type + ' · 持有 ' + (isFinite(r.days) ? r.days + ' 天' : '数据缺失') +
+      ' · 摊薄成本 ' + aiNum(r.cost) + ' 元 · 现价 ' + aiNum(r.price) + ' 元' +
+      ' · 浮动盈亏 ' + aiYuan(r.floatPnl) + '（' + (isFinite(r.roi) ? aiNum(r.roi) + '%' : '数据缺失') + '）' +
+      ' · 持仓市值 ' + aiYuan(r.mv) + ' · 占组合 ' + (isFinite(r.w) ? aiNum(r.w) + '%' : '数据缺失') +
+      (r.full > 0 && isFinite(r.mv) ? ' · 仓位饱和度 ' + aiNum(r.mv / r.full * 100) + '%（市值/满仓金额）' : '') +
+      (isFinite(r.todayPct) ? ' · 今日 ' + aiNum(r.todayPct) + '%' : '') + '\n';
+  });
+  u += '\n【组合】总市值 ' + aiYuan(totalMv) + ' · 总成本 ' + aiYuan(totalCost) + ' · 合计浮动盈亏 ' + aiYuan(totalMv - totalCost) +
+    '（' + (totalCost > 0 ? aiNum((totalMv - totalCost) / totalCost * 100) + '%' : '数据缺失') + '）\n';
+  u += '\n【今天日期】' + new Date().toLocaleDateString('zh-CN') + '\n';
+  return { sys, user: u, count: rows.length };
+}
+
+/* A2：组合层面体检（集中度 / 行业暴露 / 浮亏），不依赖任何外部接口 */
+function buildPortfolioPrompt(){
+  const { rows, totalMv, totalCost } = holdingAuditRows();
+  let ind = { segs: [] };
+  try { ind = industryAgg(); } catch(e){}
+  const float = totalMv - totalCost;
+  const sys = '你是严谨的投资组合体检助手。用户会提供他真实记账的组合数据。\n' +
+    '硬性规则：\n' +
+    '1. 只能使用用户给出的数字，严禁新增任何行情、新闻、财报、宏观数据或推测性事实。\n' +
+    '2. 缺失或无法计算的项目必须写「数据缺失」，不得用 0 或估计值代替。\n' +
+    '3. 只描述现状与结构问题，不预测涨跌、不推荐买卖。\n' +
+    '4. 输出四段，每段以【标题】开头，段内每条以 - 开头单独一行：\n' +
+    '【组合体检】2-4 条要点：规模、盈亏、仓位结构\n' +
+    '【结构问题】指出集中度、行业暴露、浮亏标的等具体问题，必须引用标的名称与数字\n' +
+    '【最该看的 3 只】按优先级列 3 只，每只一行「名称 → 原因（引用数字）」；不足 3 只时说明原因\n' +
+    '【一句话结论】不超过 40 字\n' +
+    '5. 这是记账数据的体检报告，不是投资建议。使用简体中文，语气克制。';
+  let u = '【组合总览】持仓 ' + rows.length + ' 只 · 总市值 ' + aiYuan(totalMv) + ' · 总成本 ' + aiYuan(totalCost) +
+    ' · 合计浮动盈亏 ' + aiYuan(float) + '（' + (totalCost > 0 ? aiNum(float / totalCost * 100) + '%' : '数据缺失') + '）\n';
+  u += '\n【逐只持仓】（按市值降序；成本=摊薄成本；占比=占组合市值）\n';
+  rows.forEach((r, i) => {
+    u += (i + 1) + '. ' + r.name + '(' + r.code + ') ' + r.type + ' · 市值 ' + aiYuan(r.mv) +
+      ' · 占比 ' + (isFinite(r.w) ? aiNum(r.w) + '%' : '数据缺失') +
+      ' · 浮动盈亏 ' + aiYuan(r.floatPnl) + '（' + (isFinite(r.roi) ? aiNum(r.roi) + '%' : '数据缺失') + '）' +
+      ' · 持有 ' + (isFinite(r.days) ? r.days + ' 天' : '数据缺失') +
+      (isFinite(r.todayPct) ? ' · 今日 ' + aiNum(r.todayPct) + '%' : '') + '\n';
+  });
+  if (ind.segs && ind.segs.length){
+    u += '\n【行业暴露】（申万一级，按市值占比）\n';
+    ind.segs.slice(0, 8).forEach(s => { u += '- ' + s.label + ' ' + aiNum(s.pct) + '%\n'; });
+  } else { u += '\n【行业暴露】数据缺失\n'; }
+  const over = rows.filter(r => isFinite(r.w) && r.w > SINGLE_WARN_PCT);
+  const warn = rows.filter(r => isFinite(r.w) && r.w > CONC_WARN_PCT && r.w <= SINGLE_WARN_PCT);
+  u += '\n【仓位集中度】（铁律：单一标的占组合市值宜在 ' + CONC_WARN_PCT + '% 以内，超过 ' + SINGLE_WARN_PCT + '% 为预警线）\n';
+  u += '- 超过 ' + SINGLE_WARN_PCT + '%：' + (over.length ? over.map(r => r.name + ' ' + aiNum(r.w) + '%').join('、') : '无') + '\n';
+  u += '- 介于 ' + CONC_WARN_PCT + '%~' + SINGLE_WARN_PCT + '%：' + (warn.length ? warn.map(r => r.name + ' ' + aiNum(r.w) + '%').join('、') : '无') + '\n';
+  const loss = rows.filter(r => isFinite(r.floatPnl) && r.floatPnl < 0).sort((a, b) => a.floatPnl - b.floatPnl);
+  u += '\n【当前浮亏标的】（按亏损额排序）\n';
+  u += loss.length ? (loss.slice(0, 6).map(r => '- ' + r.name + ' ' + aiYuan(r.floatPnl) +
+    '（' + (isFinite(r.roi) ? aiNum(r.roi) + '%' : '数据缺失') + '）').join('\n') + '\n') : '- 无\n';
+  u += '\n【今天日期】' + new Date().toLocaleDateString('zh-CN') + '\n';
+  return { sys, user: u, count: rows.length };
+}
+
+/* 通用执行器：按钮 → 缓存命中直接展示（不扣额度）→ 否则调用主备 AI → 渲染 */
+function runAiPanel(opt){
+  const body = document.getElementById(opt.bodyId), btn = document.getElementById(opt.btnId);
+  if (!body || !btn) return;
+  const show = (text) => { body.innerHTML = finAIRender(text, opt.src); };
+  const run = async () => {
+    if (btn.disabled) return;
+    let built;
+    try { built = opt.build(); } catch(e){ body.innerHTML = '<div class="fa-empty" style="color:var(--down)">数据准备失败：' + esc(e.message) + '</div>'; return; }
+    if (!built.count){ body.innerHTML = '<div class="fa-empty">当前没有持仓（或持仓均为已清仓 / 零股），先建仓再体检。</div>'; return; }
+    const key = opt.cacheKey(built);
+    const cached = aiPanelCacheGet(key);
+    if (cached){ show(cached); return; }
+    btn.disabled = true;
+    const old = btn.textContent;
+    btn.textContent = '分析中…';
+    body.innerHTML = '<div class="fa-empty"><span class="spin"></span> ' + esc(opt.loading || '正在把真实数据交给 AI（约 10-30 秒）…') + '</div>';
+    try {
+      const text = await aiCallWithFallback(built);
+      aiPanelCacheSet(key, text);
+      show(text);
+    } catch (err){
+      body.innerHTML = '<div class="fa-empty" style="color:var(--down)">生成失败：' + esc(err.message) +
+        '<br><button class="btn-sm" style="margin-top:8px" id="' + opt.bodyId + 'Retry">重试</button></div>';
+      const rb = document.getElementById(opt.bodyId + 'Retry');
+      if (rb) rb.onclick = run;
+    } finally { btn.disabled = false; btn.textContent = old; }
+  };
+  btn.onclick = run;
+  /* 页面打开时若已有同数据缓存，直接显示（不重复扣额度） */
+  try {
+    const built = opt.build();
+    if (built.count){ const c0 = aiPanelCacheGet(opt.cacheKey(built)); if (c0) show(c0); }
+  } catch(e){}
+}
+
+function bindAiPanels(){
+  if (window.__aiPanelsBound) return;
+  window.__aiPanelsBound = true;
+  /* A1 心法合规裁判 */
+  runAiPanel({
+    bodyId: 'creedAiBody', btnId: 'btnCreedAi',
+    build: buildCreedAuditPrompt,
+    cacheKey: built => 'ai_creed_' + aiSig(getCreedRules().map(r => r.t + '|' + r.d).join('~')) + '_' +
+      aiSig(holdingAuditRows().rows.map(r => r.code + ':' + Math.round(r.mv || 0)).join(',')),
+    src: '数据来源：本机记账（持仓量 / 摊薄成本 / 持有天数 / 行情浮盈）+ 你写的心法纪律原文 · AI 仅判定不改数 · 非投资建议',
+    loading: '正在对照心法逐条体检当前持仓（约 10-30 秒）…'
+  });
+  /* A2 持仓体检日报 */
+  runAiPanel({
+    bodyId: 'aiPortBody', btnId: 'btnAiPort',
+    build: buildPortfolioPrompt,
+    cacheKey: built => 'ai_port_' + new Date().toISOString().slice(0, 10) + '_' +
+      aiSig(holdingAuditRows().rows.map(r => r.code + ':' + Math.round(r.mv || 0)).join(',')),
+    src: '数据来源：本机记账组合数据（持仓量 / 摊薄成本 / 仓位集中度 / 申万行业暴露）+ 已抓行情 · AI 未新增任何数字 · 非投资建议',
+    loading: '正在汇总全持仓体检日报（约 10-30 秒）…'
+  });
+}
 
 function finRiskHTML(d){
   /* v68.27：无数据源的「需人工」项不再渲染（finRiskChecks 内部仍保留 na 供打分/结论用） */
@@ -9969,6 +10190,8 @@ function init(){
   try { renderZuxunDealCards(); renderCreedStats(); } catch(e){}
   /* v68.40：心法总纲可编辑（首次渲染 + 绑定） */
   try { bindCreedEditor(); renderCreedRules(); } catch(e){}
+  /* v68.42.1.004：A1 心法合规裁判 + A2 持仓体检日报（手动触发，幂等绑定） */
+  try { bindAiPanels(); } catch(e){}
   /* 行业自动识别（A股全栈数据技能：东财申万行业/基金主题词）：仅填充空行业字段，非破坏性；依赖网络，失败静默 */
   /* 1BK_V68.13.3：先应用离线精准行业表（零请求），再在线兜底 */
   try { applyIndustryMap(); } catch(e){}
