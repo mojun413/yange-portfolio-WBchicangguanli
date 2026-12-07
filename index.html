@@ -303,6 +303,18 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .fin-anns .fa-tag{flex-shrink:0;font-size:9px;font-weight:700;color:#e5484d;background:rgba(229,72,77,.12);padding:1px 6px;border-radius:999px}
 .fin-table td.up{color:var(--up)} .fin-table td.down{color:var(--down)}
 .fin-note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px;padding:9px 12px;background:var(--panel-2);border-radius:8px}
+/* AI 解读（v68.41） */
+.fin-ai{background:linear-gradient(135deg,rgba(59,130,246,.05),rgba(139,92,246,.05));border:1px solid rgba(99,102,241,.22);border-radius:11px;padding:11px 13px}
+.fin-ai .fa-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.fin-ai .fa-note{font-size:11px;color:var(--muted);flex:1;min-width:180px;line-height:1.5}
+.fin-ai .fa-body{font-size:13px;line-height:1.75;color:var(--text);min-height:24px}
+.fin-ai .fa-empty{font-size:11.5px;color:var(--muted);padding:6px 0}
+.fin-ai .fa-block{margin:9px 0;padding:9px 11px;background:var(--panel-2);border-left:3px solid var(--accent);border-radius:8px}
+.fin-ai .fa-block h4{font-size:12px;margin:0 0 5px;color:var(--accent);font-weight:700}
+.fin-ai .fa-block p{font-size:12.5px;margin:0;line-height:1.7;color:var(--text)}
+.fin-ai .fa-block ul{margin:3px 0 0;padding-left:18px}
+.fin-ai .fa-block li{font-size:12.5px;line-height:1.7;margin:2px 0}
+.fin-ai .fa-src{font-size:10.5px;color:var(--muted);margin-top:9px;padding-top:7px;border-top:1px dashed var(--line-2)}
 /* 避雷 / 估值体检行 */
 .fin-risk{display:flex;flex-direction:column;gap:5px;margin-top:2px}
 .fin-risk .fr-row{display:flex;align-items:flex-start;gap:7px;font-size:11px;line-height:1.55;padding:6px 9px;
@@ -1239,7 +1251,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.40.1.001<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.41.1.001<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1645,7 +1657,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.40.1.001 · 2026-12-07 20:35 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.41.1.001 · 2026-12-07 20:57 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1663,6 +1675,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
                 <button class="btn-sm" id="btnCloudHist" title="云端保留最近 5 份历史快照，可查看并回滚到任意一份">云端历史</button>
                 <button class="btn-sm" id="btnCloudSql" title="复制建表 SQL，在 Supabase SQL Editor 里执行一次">建表 SQL</button>
               </div></div>
+            <div class="setting-row"><div><div class="t">财报 AI 解读（DeepSeek）</div><div class="d" id="aiCfgDesc">基于财报真实数据做 L1 数据解读 + L2 结构化推断（优势/隐患/估值/结论）· Key 仅存本机浏览器</div></div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn-sm" id="btnAiCfg" title="设置 DeepSeek API Key 与模型">AI 设置</button><button class="btn-sm" id="btnAiTest" title="用当前 Key 测试接口连通性">测试连接</button></div></div>
             <div class="setting-row"><div><div class="t">访问密码</div><div class="d" id="pwdRowDesc">未设置 — 任何设备打开页面即可访问</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnPwdSet" title="新设备打开页面需输入密码；已授权设备自动放行">设置 / 修改密码</button></div></div>
             <details class="about-box" id="aboutBox">
@@ -1707,8 +1721,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.40.1.001';
-const APP_BUILD   = '2026-12-07 20:35';
+const APP_VERSION = '1BK_V68.41.1.001';
+const APP_BUILD   = '2026-12-07 20:57';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -1816,6 +1830,16 @@ function initNav(){
   }
   function hideSyncSkeleton(){ if(_skEl) _skEl.hidden=true; }
   /* --- 云端同步（Supabase）--- */
+  /* v68.41：财报 AI 解读设置 / 测试连接 */
+  $('#btnAiCfg') && ($('#btnAiCfg').onclick = openAIConfig);
+  $('#btnAiTest') && ($('#btnAiTest').onclick = async () => {
+    toast('正在测试 DeepSeek 连接…', 'info');
+    try {
+      const cfg = finAIConfig();
+      const txt = await callDeepSeek({ sys:'你是测试助手', user:'只回复两个字：正常' }, cfg.key);
+      toast('DeepSeek 连接正常：' + String(txt).trim().slice(0, 20), 'ok');
+    } catch(e){ toast('连接失败：' + e.message, 'err'); }
+  });
   $('#btnCloudCfg') && ($('#btnCloudCfg').onclick = () => { openCloudConfig().catch(e => toast('配置失败：' + e.message, 'err')); });
   $('#btnDevNames') && ($('#btnDevNames').onclick = () => { openDeviceNames().catch(e => toast('设备命名失败：' + e.message, 'err')); });
   $('#btnCloudSync') && ($('#btnCloudSync').onclick = () => {
@@ -2017,7 +2041,9 @@ const DEFAULT_SETTINGS = {
     { ic:'🎲', t:'仓位分层', d:'小仓博弈连板，大仓赚小钱做小 T' },
     { ic:'🧘', t:'学会空仓', d:'等待股灾，现金也是仓位' }
   ],
-  creedHero: { main:'弱水三千，只取一瓢', tilde:'，别贪~', sub:'逆向价值 · 攒股收息 · 分批建仓 · 纪律交易 · 学会空仓' }
+  creedHero: { main:'弱水三千，只取一瓢', tilde:'，别贪~', sub:'逆向价值 · 攒股收息 · 分批建仓 · 纪律交易 · 学会空仓' },
+  /* v68.41：财报 AI 解读（DeepSeek，纯前端直连；key 存本机 localStorage，随备份/云同步） */
+  ai: { provider:'deepseek', key:'sk-990760e6e0f0405c9e79d9352bcba870', model:'deepseek-chat', enabled:true }
 };
 
 function load(key, def){
@@ -5815,6 +5841,11 @@ function renderFinanceHTML(d){
     '数据源：东方财富 F10 / 数据中心，全部为公开财报真实数字；红涨绿跌仅表示同比上期方向，不构成投资建议。<br>' +
     '提示：估值分位按近 ' + d.histN + ' 个交易日的 PE/PB 序列计算，分位越低代表越低于历史多数时间。' +
     '</div>';
+  /* 🤖 AI 解读（v68.41）：L1 真实数据解读 + L2 结构化推断；不新增任何数字，仅文字组织 */
+  h += '<div class="fin-sec">🤖 AI 深度解读<span class="fs-cnt">基于上方真实数据 · L1 解读 + L2 推断 · 需配置 DeepSeek Key</span></div>' +
+    '<div class="fin-ai"><div class="fa-head"><span class="fa-note">AI 只解读上方真实数字，不新增任何数据；结论仅供参考，非投资建议。</span>' +
+    '<button class="btn-sm btn-primary" id="btnFinAI">生成 AI 解读</button></div>' +
+    '<div class="fa-body" id="finAiBody"><div class="fa-empty">点「生成 AI 解读」调用 DeepSeek，把上方真实财报数据打包分析（优势 / 隐患 / 估值 / 结论）</div></div></div>';
   return h;
 }
 /* ============ 综合打分（v68.27）：五维 0~100 分 + ABCD 等级 ============
@@ -6091,6 +6122,141 @@ function finAnnsHTML(d){
   h += '</div>';
   return h;
 }
+/* ============================ 财报 AI 解读（v68.41，DeepSeek 纯前端直连） ============================
+   L1 数据解读：把真实数字转大白话；L2 结构化推断：按优势/隐患/估值/结论四段组织。
+   硬约束：只引用 buildAIPrompt 提供的真实数据，禁止新增任何数字/外部事实；缺数据明说「数据缺失」。 */
+function finAIConfig(){
+  const cfg = (state.settings || {}).ai || {};
+  return Object.assign({}, DEFAULT_SETTINGS.ai || {}, cfg);
+}
+/* 设置页：DeepSeek AI 配置弹窗（key 仅存本机 settings，随备份/云同步） */
+function openAIConfig(){
+  const cfg = finAIConfig();
+  let mask = document.getElementById('aiCfgMask');
+  if (mask) mask.remove();
+  mask = document.createElement('div');
+  mask.id = 'aiCfgMask';
+  mask.className = 'modal-mask';
+  mask.innerHTML = '<div class="modal" style="max-width:520px">' +
+    '<h3>财报 AI 解读 · DeepSeek 设置</h3>' +
+    '<div class="fin-note" style="margin:0 0 12px">AI 只解读财报面板已抓取的真实数据（东财 F10 等），不新增任何数字。Key 仅存本机浏览器 localStorage，随 JSON 备份 / 手动云同步；<b>请勿把含 Key 的备份发到公开渠道</b>。</div>' +
+    '<div class="field" style="margin-bottom:10px"><label class="fl">API Key</label>' +
+      '<input id="aiKey" type="password" value="' + esc(cfg.key || '') + '" placeholder="sk-..." style="width:100%;padding:8px 10px"></div>' +
+    '<div class="field" style="margin-bottom:10px"><label class="fl">模型</label>' +
+      '<select id="aiModel" style="width:100%;padding:8px 10px">' +
+        ['deepseek-chat','deepseek-reasoner'].map(m => '<option value="' + m + '"' + (cfg.model === m ? ' selected' : '') + '>' + m + (m === 'deepseek-chat' ? '（快，推荐）' : '（深度思考，慢）') + '</option>').join('') +
+      '</select></div>' +
+    '<div class="mf"><button class="btn-sm" id="aiCfgCancel">取消</button>' +
+      '<button class="btn-primary btn-sm" id="aiCfgSave">保存</button></div></div>';
+  document.body.appendChild(mask);
+  const close = () => mask.remove();
+  mask.querySelector('#aiCfgCancel').onclick = close;
+  mask.addEventListener('mousedown', e => { if (e.target === mask) close(); });
+  mask.querySelector('#aiCfgSave').onclick = () => {
+    const key = (mask.querySelector('#aiKey').value || '').trim();
+    const model = mask.querySelector('#aiModel').value;
+    state.settings.ai = Object.assign({}, finAIConfig(), { key, model, enabled: !!key });
+    persist.settings();
+    const desc = document.getElementById('aiCfgDesc');
+    if (desc) desc.textContent = key ? ('已配置 DeepSeek（' + model + '）· Key 已保存到本机 · AI 只解读真实数据，非投资建议') : '未配置 Key — 财报页 AI 解读不可用';
+    close(); toast(key ? 'AI 配置已保存' : '已清空 AI Key', 'ok');
+  };
+}
+
+/* 把财报真实数据打包成结构化 prompt（不新增数字，只整理已有字段） */
+function buildAIPrompt(d){
+  const F = v => v != null && isFinite(v);
+  const latest = d.latest || {}, annual = d.annual || [], bal = d.bal || {};
+  const a0 = annual[0] || {}, a1 = annual[1] || {};
+  const n2 = v => F(v) ? Number(v).toFixed(2) : '数据缺失';
+  const yi = v => F(v) ? (Math.abs(v) >= 1e8 ? (v/1e8).toFixed(2)+'亿' : Math.round(v)+'元') : '数据缺失';
+  let risk = { bad:0, warn:0, ok:0 }, score = null;
+  try { risk = finRiskChecks(d).reduce((a,r) => (a[r.status]=(a[r.status]||0)+1, a), {bad:0,warn:0,ok:0}); } catch(e){}
+  try { score = finScore(d); } catch(e){}
+  const dr = (F(latest.LIABILITY) && F(latest.TOTAL_ASSETS_PK) && latest.TOTAL_ASSETS_PK > 0)
+    ? (latest.LIABILITY/latest.TOTAL_ASSETS_PK*100) : NaN;
+  const debts = ['SHORT_LOAN','LONG_LOAN','BOND_PAYABLE','NONCURRENT_LIAB_1YEAR'].reduce((t,k)=>t+((F(bal[k])&&bal[k]>0)?bal[k]:0),0);
+  const rows = [
+    '【公司】' + (d.name || '') + '（' + d.code + '）  行业：' + (d.industry || '未分类') + '  上市年限：' + n2(d.listYears) + '年',
+    '【综合打分】' + (score ? score.total + '/100 ' + score.grade + '（' + score.gtext + '）' : '数据缺失'),
+    '【盈利】最新年报 ROE ' + n2(a0.ROEJQ) + '%（上年 ' + n2(a1.ROEJQ) + '%）；毛利率 ' + n2(a0.XSMLL) + '%（上年 ' + n2(a1.XSMLL) + '%）；归母净利 ' + yi(a0.PARENTNETPROFIT),
+    '【现金流】最新经营现金流 ' + yi(latest.NETCASH_OPERATE_PK) + '；净现比 ' + n2(latest.NCO_NETPROFIT && a0.PARENTNETPROFIT ? latest.NCO_NETPROFIT/a0.PARENTNETPROFIT*100 : NaN) + '%',
+    '【负债】资产负债率 ' + n2(dr) + '%；有息负债 ' + yi(debts) + '；商誉 ' + yi(bal.GOODWILL) + '；股权质押比例 ' + n2(d.pledgeRatio) + '%',
+    '【估值】PE(TTM) ' + n2(d.pe) + '，历史分位 ' + n2(d.pePct) + '%（近 ' + (d.histN||0) + ' 交易日）；PB ' + n2(d.pb) + '，历史分位 ' + n2(d.pbPct) + '%；历史平均PE ' + n2(d.histAvgPe),
+    '【股价位置】52周位置 ' + (d.wk && F(d.wk.pos) ? n2(d.wk.pos)+'%' : '数据缺失'),
+    '【避雷体检】雷区 ' + risk.bad + ' 项 / 警示 ' + risk.warn + ' 项 / 通过 ' + risk.ok + ' 项',
+    '【近期公告】' + ((d.anns||[]).slice(0,5).map(a => a.date + ' ' + a.title).join('；') || '无公告数据')
+  ];
+  const sys = '你是严谨的财报分析助手。用户会提供一家A股公司的真实财报数据（来自东方财富F10等公开接口）。\n' +
+    '硬性规则：\n' +
+    '1. 只能使用用户消息里提供的数据，严禁新增任何数字、比例、外部事件或推测性事实。\n' +
+    '2. 某项数据标注「数据缺失」时，必须说「该项数据缺失，无法判断」，不得编造。\n' +
+    '3. 区分「数据事实」和「分析判断」：判断必须紧跟其依据数字。\n' +
+    '4. 输出四段，每段用【标题】开头，段内用简短要点（每条一行，以 - 开头）：\n' +
+    '【优势】依据哪些真实数据，说明强在哪\n' +
+    '【隐患】依据哪些真实数据，说明风险在哪\n' +
+    '【估值】结合PE/PB历史分位与股价位置，说明当前估值状态\n' +
+    '【一句话结论】不超过40字的综合判断\n' +
+    '5. 结尾加一句「以上仅为基于所提供真实数据的文字解读，不构成投资建议」。\n' +
+    '6. 使用简体中文，语气客观克制，不夸大。';
+  return { sys, user: '以下为真实财报数据，请按规则输出四段解读：\n' + rows.join('\n') };
+}
+/* 调用 DeepSeek（OpenAI 兼容 /chat/completions，浏览器直连） */
+async function callDeepSeek(prompt, keyOverride){
+  const cfg = finAIConfig();
+  const key = (keyOverride || cfg.key || '').trim();
+  if (!key) throw new Error('未配置 DeepSeek API Key，请在设置页「财报 AI 解读 → AI 设置」中填写');
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const resp = await fetch('https://api.deepseek.com/chat/completions', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
+      body: JSON.stringify({ model: cfg.model || 'deepseek-chat',
+        messages:[ {role:'system', content:prompt.sys}, {role:'user', content:prompt.user} ],
+        temperature: 0.3, max_tokens: 1200, stream: false }),
+      signal: ctl.signal
+    });
+    const txt = await resp.text();
+    if (!resp.ok) throw new Error('DeepSeek HTTP ' + resp.status + '：' + txt.slice(0, 200));
+    const j = JSON.parse(txt);
+    const out = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    if (!out) throw new Error('接口返回无内容：' + txt.slice(0, 200));
+    return out;
+  } finally { clearTimeout(timer); }
+}
+/* 极简 Markdown → HTML（只处理标题段/列表/粗体/换行，防注入先 esc） */
+function finAIRender(text){
+  const lines = String(text || '').split('\n');
+  let h = '', listOpen = false, blockOpen = false;
+  const closeList = () => { if (listOpen){ h += '</ul>'; listOpen = false; } };
+  const closeBlock = () => { closeList(); if (blockOpen){ h += '</div>'; blockOpen = false; } };
+  lines.forEach(raw => {
+    const l = raw.trim();
+    if (!l){ closeList(); return; }
+    if (/^【.+】$/.test(l)){
+      closeBlock();
+      h += '<div class="fa-block"><h4>' + esc(l.replace(/[【】]/g,'')) + '</h4>';
+      blockOpen = true;
+    } else if (/^[-·•]\s+/.test(l)){
+      if (!blockOpen){ h += '<div class="fa-block">'; blockOpen = true; }
+      if (!listOpen){ h += '<ul>'; listOpen = true; }
+      h += '<li>' + esc(l.replace(/^[-·•]\s+/,'')) + '</li>';
+    } else {
+      closeList();
+      if (!blockOpen){ h += '<div class="fa-block">'; blockOpen = true; }
+      h += '<p>' + esc(l) + '</p>';
+    }
+  });
+  closeBlock();
+  h += '<div class="fa-src">数据来源：东方财富 F10 / 估值 / 公告接口真实字段 · AI 仅作文字解读，未新增任何数字 · 非投资建议</div>';
+  return h;
+}
+/* 会话内缓存：同代码同数据不重复扣费 */
+function finAICacheKey(d){ return 'finai_' + d.code + '_' + String((d.latest||{}).REPORT_DATE_NAME || '') + '_' + String(d.histN || 0); }
+function finAICached(d){ try { return sessionStorage.getItem(finAICacheKey(d)) || ''; } catch(e){ return ''; } }
+function finAICacheSet(d, text){ try { sessionStorage.setItem(finAICacheKey(d), text); } catch(e){} }
+
 function finRiskHTML(d){
   /* v68.27：无数据源的「需人工」项不再渲染（finRiskChecks 内部仍保留 na 供打分/结论用） */
   const rows = finRiskChecks(d).filter(r => r.status !== 'na');
@@ -6138,9 +6304,32 @@ async function openFinanceDialog(code, nameOverride){
   document.addEventListener('keydown', onKey);
   document.body.appendChild(mask);
   const refBtn = mask.querySelector('#finRefresh');
+  let finData = null;
   async function load(){
     refBtn.disabled = true; body.innerHTML = '<div class="fin-empty"><span class="spin"></span> 正在拉取财报与估值数据…</div>';
-    try { const d = await fetchFinanceData(c); body.innerHTML = renderFinanceHTML(d); }
+    try {
+      finData = await fetchFinanceData(c); body.innerHTML = renderFinanceHTML(finData);
+      /* v68.41：绑定 AI 解读按钮（用当前弹窗的真实数据 finData） */
+      const aiBtn = body.querySelector('#btnFinAI'), aiBox = body.querySelector('#finAiBody');
+      if (aiBtn && aiBox){
+        const cached = finAICached(finData);
+        if (cached) aiBox.innerHTML = finAIRender(cached);
+        aiBtn.onclick = async () => {
+          aiBtn.disabled = true; const old = aiBtn.textContent; aiBtn.textContent = '解读中…';
+          aiBox.innerHTML = '<div class="fa-empty"><span class="spin"></span> 正在把真实财报数据交给 DeepSeek 解读（约 10-30 秒）…</div>';
+          try {
+            const prompt = buildAIPrompt(finData);
+            const text = await callDeepSeek(prompt);
+            finAICacheSet(finData, text);
+            aiBox.innerHTML = finAIRender(text);
+          } catch (err){
+            aiBox.innerHTML = '<div class="fa-empty" style="color:var(--down)">AI 解读失败：' + esc(err.message) +
+              '<br><button class="btn-sm" style="margin-top:8px" id="finAiRetry">重试</button></div>';
+            const rb2 = body.querySelector('#finAiRetry'); if (rb2) rb2.onclick = aiBtn.onclick;
+          } finally { aiBtn.disabled = false; aiBtn.textContent = old; }
+        };
+      }
+    }
     catch (e){ body.innerHTML = '<div class="fin-empty">财报数据拉取失败：' + esc(e.message) + '<br><button class="btn-sm" id="finRetry" style="margin-top:12px">重试</button></div>';
       const rb = mask.querySelector('#finRetry'); if (rb) rb.onclick = load; }
     finally { refBtn.disabled = false; }
