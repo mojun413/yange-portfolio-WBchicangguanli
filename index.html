@@ -233,6 +233,8 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .card .k{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;font-weight:500;line-height:1.3}
 .card .v{font-size:18px;font-weight:800;margin-top:2px;letter-spacing:-.5px;word-break:break-all;font-variant-numeric:tabular-nums;line-height:1.05}
 .card .sub{font-size:11px;color:var(--muted);margin-top:2px;min-height:13px;line-height:1.35}
+/* v68.40：KPI 卡描述文字不显示（保留 DOM 供掩码/测试用，仅视觉隐藏） */
+#cards .card .sub{display:none}
 .extra-line{margin-top:8px;font-size:12px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;padding:0 2px;line-height:1.5}
 
 /* === 实时行情面板 === */
@@ -362,8 +364,8 @@ input.mini[type=date]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .watch-card.hit{border-color:var(--up);box-shadow:0 0 0 1px var(--up) inset, 0 1px 4px rgba(229,72,77,.22);background:rgba(229,72,77,.10)}
 .watch-card .buy-badge{position:absolute;bottom:-1px;right:-1px;background:linear-gradient(135deg,#e5484d,#b91c1c);color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:0 0 8px 0;line-height:1.4;letter-spacing:.5px;z-index:3}
 .watch-card .mc-sub{display:block;font-size:9px;font-weight:500;color:var(--muted);margin-top:1px}
-/* v53.24：持仓徽章移到右下角（与左上角删除 × 对称，名称区更清爽） */
-.watch-card .hold-badge{position:absolute;bottom:-1px;right:-1px;background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#7c2d12;font-size:9px;font-weight:800;padding:1px 5px;border-radius:0 0 8px 0;line-height:1.4;letter-spacing:.5px;z-index:3}
+/* v68.40：持仓徽章移到卡片右侧垂直居中（原右下角会挡住振幅一行小字） */
+.watch-card .hold-badge{position:absolute;right:-1px;top:50%;transform:translateY(-50%);background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#7c2d12;font-size:9px;font-weight:800;padding:2px 3px;border-radius:8px 0 0 8px;line-height:1.25;letter-spacing:.5px;z-index:3;writing-mode:vertical-rl}
 /* v69.1：自选卡片「入池」快捷按钮（左上角，与右上角删除 × 对角，避免误点） */
 .watch-card .watch-buy{position:absolute;top:2px;left:2px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted);font-size:9px;padding:1px 4px;border-radius:6px;cursor:pointer;line-height:1.5;z-index:3;opacity:.75;transition:.15s}
 .watch-card .watch-buy:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
@@ -692,6 +694,8 @@ tr.hold-total .tf-note{display:block;font-weight:400;font-size:11px;color:var(--
 .mkt-live-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;margin-bottom:8px}
 .mkt-live-head .bar{width:4px;height:14px;border-radius:3px;background:var(--accent)}
 .mkt-live-sub{font-weight:400;font-size:11.5px;color:var(--muted)}
+/* v68.40：实时行情条描述文字不显示（保留 DOM，仅视觉隐藏） */
+.mkt-live-head .mkt-live-sub{display:none}
 .mkt-live-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
 .mkt-chip{flex:0 0 auto;min-width:108px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:1px;cursor:pointer;transition:border-color .15s,transform .1s}
 .mkt-chip:hover{border-color:var(--accent);transform:translateY(-1px)}
@@ -1235,7 +1239,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.39.1.001<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.40.1.001<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1490,13 +1494,22 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <!-- ========== 页：养鹅心法 ========== -->
       <section class="page" id="page-creed">
         <style>
-          #page-creed .panel-body{padding:18px 20px 26px}
-          .creed-hero{background:linear-gradient(135deg,rgba(181,86,58,.06),rgba(245,158,11,.10));border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin-bottom:14px;text-align:center}
-          /* 心法速览条（实时数据联动：持仓/清仓/市值/祖训规则状态灯） */
-          .creed-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-bottom:18px}
-          .cs-card{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+          /* ===== 养鹅心法 · 暖纸护眼视觉系统（v68.40 重做）===== */
+          #page-creed .panel-body{padding:20px 22px 28px;background:linear-gradient(180deg,rgba(250,246,238,.5),transparent 220px)}
+          /* Hero：书签色带 + 暖纸渐变 + 装饰引号 */
+          .creed-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#faf4e8,#f6ead6 55%,#f3e3c8);border:1px solid #e8d9bd;border-radius:16px;padding:26px 24px 22px;margin-bottom:16px;text-align:center;box-shadow:0 3px 14px rgba(150,110,60,.08)}
+          .creed-hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--accent),var(--gold))}
+          .creed-hero::after{content:"「";position:absolute;right:18px;top:-18px;font-size:96px;color:rgba(181,86,58,.08);font-family:Georgia,serif;line-height:1}
+          .creed-hero-main{position:relative;font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;font-size:27px;font-weight:800;letter-spacing:3px;color:#8a3f28;line-height:1.4}
+          .creed-hero-main .tilde{color:var(--gold);-webkit-text-fill-color:var(--gold)}
+          .creed-hero-sub{position:relative;margin-top:10px;font-size:12.5px;color:#8a7a63;letter-spacing:4px}
+          .creed-edit-btn{position:absolute;right:14px;bottom:12px;font-size:11.5px;color:#8a6a45;background:rgba(255,255,255,.7);border:1px solid #e0cda8;border-radius:999px;padding:3px 11px;cursor:pointer;z-index:2}
+          .creed-edit-btn:hover{background:#fff;border-color:var(--accent);color:var(--accent)}
+          /* 心法速览条 */
+          .creed-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+          .cs-card{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:3px;box-shadow:0 1px 4px rgba(0,0,0,.02)}
           .cs-card .cs-k{font-size:11px;color:var(--muted)}
-          .cs-card .cs-v{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+          .cs-card .cs-v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
           .cs-card .cs-v.up{color:var(--up)} .cs-card .cs-v.down{color:var(--down)} .cs-card .cs-v.gold{color:var(--gold)}
           .cs-card.cs-wide{grid-column:span 2}
           .cs-rule-row{display:flex;align-items:center;gap:7px;font-size:12px;flex-wrap:wrap}
@@ -1504,47 +1517,50 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
           .cs-rule .cs-dot{width:7px;height:7px;border-radius:50%;background:var(--down)}
           .cs-rule.hit{background:#fde8e8;color:var(--up)}
           .cs-rule.hit .cs-dot{background:var(--up)}
-          @media (max-width:640px){ .cs-card.cs-wide{grid-column:span 1} }
-          .creed-hero-main{font-size:25px;font-weight:800;letter-spacing:2px;color:var(--accent);line-height:1.3}
-          .creed-hero-main .tilde{color:var(--gold);-webkit-text-fill-color:var(--gold)}
-          .creed-hero-sub{margin-top:9px;font-size:12.5px;color:var(--muted);letter-spacing:3px}
-          .creed-sec{margin-bottom:20px}
-          .creed-sec-t{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0 0 12px;color:var(--text)}
-          .creed-sec-t .dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--gold));box-shadow:0 0 6px rgba(201,136,46,.40);flex:0 0 auto}
-          .creed-sec-t .dot.danger{background:linear-gradient(135deg,#ef4444,#f59e0b)}
-          .creed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:11px}
-          .creed-card{display:flex;gap:11px;align-items:flex-start;background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:11px;padding:11px 13px;transition:.15s}
-          .creed-card:hover{box-shadow:0 4px 14px rgba(16,24,40,.08)}
-          .creed-card .cc-ic{font-size:19px;flex:0 0 auto;line-height:1.25}
-          .creed-card .cc-bd{min-width:0}
-          .creed-card .cc-t{font-size:13.5px;font-weight:700;margin-bottom:3px}
-          .creed-card .cc-d{font-size:12.5px;color:var(--muted);line-height:1.6}
+          /* 分区标题：编号圆点 +  serif 字 + 右侧说明 */
+          .creed-sec{margin-bottom:24px}
+          .creed-sec-t{display:flex;align-items:center;gap:9px;font-family:"Songti SC","STSong",Georgia,serif;font-size:15px;font-weight:800;margin:0 0 13px;color:#6d452f;padding-bottom:8px;border-bottom:1px dashed #e3d2b7}
+          .creed-sec-t .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--gold));box-shadow:0 0 7px rgba(201,136,46,.42);flex:0 0 auto}
+          .creed-sec-t .dot.danger{background:linear-gradient(135deg,#dc2626,#f59e0b)}
+          .creed-edit-hint{font-family:inherit;font-size:11px;font-weight:400;color:var(--muted);opacity:.85;margin-left:auto}
+          /* 卡片网格 */
+          .creed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:11px}
+          .creed-card{position:relative;display:flex;gap:11px;align-items:flex-start;background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:12px 14px;transition:.16s}
+          .creed-card:hover{box-shadow:0 4px 16px rgba(150,110,60,.10);transform:translateY(-1px)}
+          .creed-card .cc-ic{font-size:20px;flex:0 0 auto;line-height:1.25}
+          .creed-card .cc-bd{min-width:0;flex:1}
+          .creed-card .cc-t{font-size:13.5px;font-weight:700;margin-bottom:4px;color:var(--text)}
+          .creed-card .cc-d{font-size:12.5px;color:var(--muted);line-height:1.65}
           .creed-card .cc-d b{color:var(--text);font-weight:700}
-          .creed-deal{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:11px}
-          .deal-card{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;border-top:3px solid var(--accent)}
-          .deal-card.up{border-top-color:var(--up)}
-          .deal-card.down{border-top-color:var(--down)}
-          .deal-card.warn{border-top-color:var(--warn)}
+          .creed-card .cc-edit{position:absolute;right:8px;top:8px;font-size:10.5px;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:6px;padding:1px 6px;cursor:pointer;opacity:0;transition:.15s}
+          .creed-card:hover .cc-edit{opacity:1}
+          .creed-card .cc-edit:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+          /* inline 编辑态 */
+          .creed-card [contenteditable="true"]{outline:none;border-bottom:1px dashed var(--gold);border-radius:2px;cursor:text;transition:.15s}
+          .creed-card [contenteditable="true"]:focus{background:#fff;border-bottom-color:var(--accent);box-shadow:0 0 0 2px rgba(181,86,58,.10)}
+          /* 买卖纪律 */
+          .creed-deal{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:11px}
+          .deal-card{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;border-top:3px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.02)}
+          .deal-card.up{border-top-color:var(--up)} .deal-card.down{border-top-color:var(--down)} .deal-card.warn{border-top-color:var(--warn)}
           .deal-card .dc-t{font-size:13.5px;font-weight:700;margin-bottom:5px}
-          .deal-card .dc-d{font-size:12.5px;color:var(--muted);line-height:1.6}
+          .deal-card .dc-d{font-size:12.5px;color:var(--muted);line-height:1.65}
           .deal-card .dc-d b{color:var(--text)}
-          /* 祖训阈值 inline-edit（点数字即可改） */
           .deal-card .dc-edit{display:inline-block;min-width:34px;padding:1px 6px;border-radius:var(--radius-xs);background:var(--accent-soft);color:var(--accent);font-weight:700;border:1px dashed transparent;cursor:pointer;transition:border-color .15s}
           .deal-card .dc-edit:hover{border-color:var(--accent)}
           .deal-card .dc-edit:focus{outline:none;border:1px solid var(--accent);background:#fff}
           .deal-card .dc-edit.unit{padding-right:3px}
           .deal-card .dc-edit.save-ok{background:var(--accent);color:#fff;border-color:var(--accent)}
-          .creed-edit-hint{font-size:11.5px;font-weight:400;color:var(--muted);opacity:.8;margin-left:auto}
-          .deal-card .dc-d b{color:var(--text);font-weight:700}
+          /* 一票否决清单 */
           .veto-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
-          .veto-item{display:flex;gap:9px;align-items:flex-start;background:rgba(229,72,77,.06);border:1px solid rgba(229,72,77,.22);border-radius:9px;padding:8px 11px;font-size:12.5px;line-height:1.55;color:var(--text)}
+          .veto-item{display:flex;gap:9px;align-items:flex-start;background:rgba(229,72,77,.05);border:1px solid rgba(229,72,77,.18);border-left:3px solid #dc2626;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.6;color:var(--text)}
           .veto-item .vn{flex:0 0 auto;font-weight:800;color:#dc2626;font-size:13px;line-height:1.4}
-          .truth-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-          .truth-stat{background:linear-gradient(135deg,#fff,#fafbff);border:1px solid var(--line);border-radius:12px;padding:14px 14px;text-align:center}
-          .truth-stat .ts-n{font-size:22px;font-weight:800;color:var(--accent);line-height:1.1}
-          .truth-stat .ts-l{margin-top:7px;font-size:12px;color:var(--muted);line-height:1.6}
+          /* 数据真相 */
+          .truth-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+          .truth-stat{background:linear-gradient(150deg,#fffdf8,#faf6ed);border:1px solid #e8dcc5;border-radius:13px;padding:15px 14px;text-align:center;box-shadow:0 2px 8px rgba(150,110,60,.05)}
+          .truth-stat .ts-n{font-family:"Songti SC",Georgia,serif;font-size:23px;font-weight:800;color:var(--accent);line-height:1.1}
+          .truth-stat .ts-l{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.65}
           .truth-stat .ts-l b{color:var(--text);font-weight:700}
-          @media (max-width:640px){ .creed-hero-main{font-size:21px} }
+          @media (max-width:640px){ .creed-hero-main{font-size:21px;letter-spacing:2px} .creed-hero-sub{letter-spacing:2px} .cs-card.cs-wide{grid-column:span 1} .creed-edit-hint{display:none} }
         </style>
         <div class="panel">
           <div class="panel-head">
@@ -1554,29 +1570,19 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
           <div class="panel-body">
 
             <div class="creed-hero">
-              <div class="creed-hero-main">弱水三千，只取一瓢<span class="tilde">，别贪~</span></div>
-              <div class="creed-hero-sub">逆向价值 · 攒股收息 · 分批建仓 · 纪律交易 · 学会空仓</div>
+              <button class="creed-edit-btn" id="btnEditCreedHero" title="编辑心法座右铭与副标题">✎ 编辑</button>
+              <div class="creed-hero-main" id="creedHeroMain" contenteditable="false">弱水三千，只取一瓢<span class="tilde">，别贪~</span></div>
+              <div class="creed-hero-sub" id="creedHeroSub" contenteditable="false">逆向价值 · 攒股收息 · 分批建仓 · 纪律交易 · 学会空仓</div>
             </div>
 
             <div class="creed-stats" id="creedStats"><!-- 心法速览：由 renderCreedStats() 实时渲染 --></div>
 
-            <div class="creed-sec">
-              <div class="creed-sec-t"><span class="dot"></span>心法总纲 · 10 条核心纪律</div>
-              <div class="creed-grid">
-                <div class="creed-card"><div class="cc-ic">🧱</div><div class="cc-bd"><div class="cc-t">不梭哈，分批建仓</div><div class="cc-d">1~2 层仓位试错，有趋势再分批加仓，永不满仓赌博</div></div></div>
-                <div class="creed-card"><div class="cc-ic">🌅</div><div class="cc-bd"><div class="cc-t">早盘纪律</div><div class="cc-d">早上除非龙头低开看一看，其余一律不要买入</div></div></div>
-                <div class="creed-card"><div class="cc-ic">🔇</div><div class="cc-bd"><div class="cc-t">拒绝噪音</div><div class="cc-d">推荐股票的博主一个都不要看，独立思考</div></div></div>
-                <div class="creed-card"><div class="cc-ic">⚖️</div><div class="cc-bd"><div class="cc-t">高盈亏比</div><div class="cc-d">不赚小钱就跑、亏了死套；果断止跌、顺势而为，赚点赶紧落袋，亏多不赌翻盘</div></div></div>
-                <div class="creed-card"><div class="cc-ic">🤡</div><div class="cc-bd"><div class="cc-t">看懂博傻</div><div class="cc-d">情绪高潮期比的是胆量和速度，不是价值；不接最后一棒</div></div></div>
-                <div class="creed-card"><div class="cc-ic">🚫</div><div class="cc-bd"><div class="cc-t">拒追涨杀跌</div><div class="cc-d">不追高就不会杀跌——追涨杀跌是亏损主因</div></div></div>
-                <div class="creed-card"><div class="cc-ic">🔁</div><div class="cc-bd"><div class="cc-t">做 T 纪律</div><div class="cc-d">用规则和纪律取代情绪，低买高卖摊薄成本；做 T ≠ 加仓</div></div></div>
-                <div class="creed-card"><div class="cc-ic">☀️</div><div class="cc-bd"><div class="cc-t">日内了结</div><div class="cc-d">做 T 的仓位永远不过夜变长线</div></div></div>
-                <div class="creed-card"><div class="cc-ic">🎲</div><div class="cc-bd"><div class="cc-t">仓位分层</div><div class="cc-d">小仓博弈连板，大仓赚小钱做小 T</div></div></div>
-                <div class="creed-card"><div class="cc-ic">🧘</div><div class="cc-bd"><div class="cc-t">学会空仓</div><div class="cc-d">等待股灾，现金也是仓位</div></div></div>
-              </div>
+              <div class="creed-sec">
+              <div class="creed-sec-t"><span class="dot"></span>心法总纲 · 核心纪律 <span class="creed-edit-hint">点卡片右上角 ✎ 可编辑标题与内容 · 自动保存并同步云端</span></div>
+              <div class="creed-grid" id="creedRulesGrid"><!-- 由 renderCreedRules() 动态渲染（可编辑） --></div>
+              <button class="btn-sm" id="btnAddCreedRule" style="margin-top:10px">＋ 新增一条纪律</button>
             </div>
 
-            <div class="creed-sec">
               <div class="creed-sec-t"><span class="dot"></span>买卖纪律 · 止盈 / 止损 / 卖出信号 <span class="creed-edit-hint">直接点数字即可编辑（自动联动到「预警与纪律」面板）</span></div>
               <div class="creed-deal" id="zuxunDealCards"><!-- 由 renderZuxunDealCards() 动态渲染 --></div>
             </div>
@@ -1639,7 +1645,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.39.1.001 · 2026-12-07 20:03 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.40.1.001 · 2026-12-07 20:35 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1701,8 +1707,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.39.1.001';
-const APP_BUILD   = '2026-12-07 20:03';
+const APP_VERSION = '1BK_V68.40.1.001';
+const APP_BUILD   = '2026-12-07 20:35';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -1765,6 +1771,10 @@ function switchPage(page){
   document.querySelectorAll('.bn').forEach(n => n.classList.toggle('active', n.dataset.page === page));
   if (page === 'monitor'){ try { renderMarketLive(true); } catch(e){} }
   if (page === 'settings'){ try { warnStorageCapacity(); } catch(e){} }   /* 1BK_V68.13.1.009：切到设置页刷新容量预警 */
+  /* v68.40：切到心法页即时渲染可编辑总纲 + 绑定编辑器（不等 2 秒 tick） */
+  if (page === 'creed'){
+    try { bindCreedEditor(); renderCreedRules(); renderZuxunDealCards(); renderCreedStats(); } catch(e){}
+  }
   const t = document.getElementById('pageTitleCurrent');
   if (t) t.textContent = PAGE_TITLES[page] || page;
   try { localStorage.setItem(K('page'), page); } catch(e){}
@@ -1985,7 +1995,7 @@ const DEFAULT_SETTINGS = {
   /* 做T/波段表排序 */
   tradeSortKey: '', tradeSortDir: 'desc',
   /* 交易统计表排序 */
-  statsSortKey: '', statsSortDir: 'desc',
+  statsSortKey: 'last', statsSortDir: 'desc',   /* v68.40：交易统计默认按标的最近交易日期倒序 */
   /* 仓位管理：组合总目标金额（¥），0 表示未设置总目标限制 */
   totalTarget: 0,
   /* 仓位管理表排序 + 是否显示已清仓标的（默认只显示当前持仓） */
@@ -1993,7 +2003,21 @@ const DEFAULT_SETTINGS = {
   /* 移动端侧栏：选择栏目后自动收起抽屉（可关，默认开；关闭后完全手动控制） */
   autoHideSidebar: true,
   /* 祖训纪律引擎阈值（养鹅心法 · 买卖纪律页可编辑，改动自动联动到「预警与纪律」面板） */
-  zuxun: { takeProfit: 8, stopShort: 5, stopMid: 10, shortDays: 30, heavyPct: 15, revertMax: 0.5 }
+  zuxun: { takeProfit: 8, stopShort: 5, stopMid: 10, shortDays: 30, heavyPct: 15, revertMax: 0.5 },
+  /* v68.40：养鹅心法总纲（可编辑，存 settings 随云备份同步） */
+  creedRules: [
+    { ic:'🧱', t:'不梭哈，分批建仓', d:'1~2 层仓位试错，有趋势再分批加仓，永不满仓赌博' },
+    { ic:'🌅', t:'早盘纪律', d:'早上除非龙头低开看一看，其余一律不要买入' },
+    { ic:'🔇', t:'拒绝噪音', d:'推荐股票的博主一个都不要看，独立思考' },
+    { ic:'⚖️', t:'高盈亏比', d:'不赚小钱就跑、亏了死套；果断止跌、顺势而为，赚点赶紧落袋，亏多不赌翻盘' },
+    { ic:'🤡', t:'看懂博傻', d:'情绪高潮期比的是胆量和速度，不是价值；不接最后一棒' },
+    { ic:'🚫', t:'拒追涨杀跌', d:'不追高就不会杀跌——追涨杀跌是亏损主因' },
+    { ic:'🔁', t:'做 T 纪律', d:'用规则和纪律取代情绪，低买高卖摊薄成本；做 T ≠ 加仓' },
+    { ic:'☀️', t:'日内了结', d:'做 T 的仓位永远不过夜变长线' },
+    { ic:'🎲', t:'仓位分层', d:'小仓博弈连板，大仓赚小钱做小 T' },
+    { ic:'🧘', t:'学会空仓', d:'等待股灾，现金也是仓位' }
+  ],
+  creedHero: { main:'弱水三千，只取一瓢', tilde:'，别贪~', sub:'逆向价值 · 攒股收息 · 分批建仓 · 纪律交易 · 学会空仓' }
 };
 
 function load(key, def){
@@ -2866,7 +2890,12 @@ function updateLivePrices(){
     if (pid === 'page-overview' && typeof renderOverview === 'function') renderOverview();
     else if (pid === 'page-position' && typeof renderPosition === 'function') renderPosition();
     else if (pid === 'page-analysis' && typeof renderAnalysis === 'function') renderAnalysis();
-    else if (pid === 'page-creed' && typeof renderZuxunDealCards === 'function'){ renderZuxunDealCards(); if (typeof renderCreedStats === 'function') renderCreedStats(); }
+    else if (pid === 'page-creed' && typeof renderZuxunDealCards === 'function'){
+      renderZuxunDealCards(); if (typeof renderCreedStats === 'function') renderCreedStats();
+      /* v68.40：心法总纲可编辑渲染 + 编辑器绑定（幂等） */
+      if (typeof bindCreedEditor === 'function') bindCreedEditor();
+      if (typeof renderCreedRules === 'function') renderCreedRules();
+    }
     /* 总览 KPI 即使不在总览页也保持数据一致（下次切页无需等待） */
     else if (typeof renderOverview === 'function' && document.getElementById('page-overview')) renderOverview();
   } catch(e){ console.error('[tick render]', e); }
@@ -3285,29 +3314,6 @@ function takeDailySnapshot(){
 }
 function snapshotRows(){ return Object.keys(state.snapshots).sort().map(d => Object.assign({ d }, state.snapshots[d])); }
 
-function returnAttribution(){
-  /* 与总览「金蛋」完全一致：总览 金蛋 = 持仓浮盈 + 已清仓盈亏。
-     本函数直接复用总览的两个唯一数据源，保证面板数字 ≡ 总览数字（不重不漏）：
-       清仓净收益   = 清仓结算全量合计（allSettledRows(true).t.realized）≡ 总览「已清仓盈亏」卡
-       持仓浮动收益 = 当前持仓浮动盈亏（openAggregate().floatPnl）≡ 总览「持仓浮盈」卡（实时随价）
-       金蛋       = 清仓净收益 + 持仓浮动收益 */
-  const agg = openAggregate();
-  const cf = cashflowStats();
-  const settle = allSettledRows(true);
-  const liquidatedNet = isFinite(settle.t.realized) ? settle.t.realized : 0;   /* 清仓净收益 = 清仓结算汇总 */
-  const holdFloat    = isFinite(agg.floatPnl) ? agg.floatPnl : 0;             /* 持仓浮动收益（实时） */
-  const totalPnl = liquidatedNet + holdFloat;   /* ≡ 总览 金蛋 */
-  const invCapital = cf.buyTotal - cf.sellTotal;
-  return {
-    realized: liquidatedNet, floatPnl: holdFloat, liquidatedNet, holdFloat,
-    divTotal: cf.divTotal || 0, totalPnl,
-    buyTotal: cf.buyTotal, sellTotal: cf.sellTotal,
-    invCapital, peakInvested: cf.peakInvested, netInvested: cf.netInvested,
-    roi: cf.peakInvested > 0 ? totalPnl / cf.peakInvested * 100 : NaN,    /* 唯一收益率 = 金蛋 ÷ 峰值投入本金 */
-    mv: isFinite(agg.mv) ? agg.mv : 0
-  };
-}
-
 /* ---------- 行业暴露 ---------- */
 function industryAgg(){
   const m = {}; let total = 0, unclassified = 0, n = 0;
@@ -3327,32 +3333,8 @@ function industryAgg(){
                      .sort((a, b) => b.value - a.value);
   return { segs, total, unclassified, n };
 }
-
 /* ---------- 行业自动识别（A股全栈数据技能：东财申万行业 f127；基金按名称主题词推断）---------- */
 /* 1BK_V68.13.1.037：持仓类型分布面板（股票/ETF/基金/港股 按当前市值占比饼图 + 明细表） */
-function typeDistHTML(){
-  const m = {}; let total = 0;
-  state.holdings.forEach(h => {
-    if (h.closed) return;
-    const c = calcHolding(h);
-    if (c.shares <= 1e-8) return;
-    if (!isFinite(c.mv) || c.mv <= 0) return;
-    const t = effType(h.code, h.type, h.typeLocked);
-    const label = ({ stock:'股票', etf:'场内ETF', fund:'场外基金', hk:'港股' })[t] || '其他';
-    m[label] = (m[label] || 0) + c.mv; total += c.mv;
-  });
-  const segs = Object.keys(m).map(k => ({ label:k, value:m[k], pct: total > 0 ? m[k] / total * 100 : 0 })).sort((a, b) => b.value - a.value);
-  const rows = segs.map((s, i) =>
-    '<tr><td class="l"><span class="dot" style="background:' + POS_PALETTE[i % POS_PALETTE.length] + '"></span>' + esc(s.label) + '</td>' +
-    '<td class="mono">' + money(s.value) + '</td><td class="mono">' + s.pct.toFixed(3) + '%</td>' +
-    '<td class="mono"><div class="bar-in" style="width:' + Math.min(100, s.pct).toFixed(3) + '%"></div></td></tr>').join('');
-  return '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>持仓类型分布</div>' +
-    '<div class="panel-sub">按当前持仓市值分类型占比</div></div>' +
-    '<div class="panel-body"><div class="an-cols"><div class="an-pie">' + pieSVG(segs) + '</div>' +
-    '<div class="an-table"><table class="tbl"><thead><tr><th class="l">类型</th><th>市值</th><th>占比</th><th></th></tr></thead><tbody>' +
-    (rows || '<tr><td colspan="4" class="dim">—</td></tr>') + '</tbody></table></div></div></div>';
-}
-
 function parseIndustryFromEastmoney(d){
   try { const v = d && d.data && d.data.f127; return (typeof v === 'string' && v.trim()) ? v.trim() : ''; } catch(e){ return ''; }
 }
@@ -3849,98 +3831,9 @@ function dailyCloseSummaryHTML(){
 /* ---------- 渲染：分析中心 ---------- */
 
 /* ===== 盈亏日历 / 周报（1BK_V68.13.1.041）：借鉴养基宝的盈亏日历 + 周报，落地自己的「攒股收息」视图 ===== */
-function pnlByDay(){
-  const rows = snapshotRows();          // 已按日期升序：[{d, mv, cost, floatPnl, net, div, ts}]
-  const map = {};
-  let prev = null;
-  rows.forEach(r => {
-    const fp = isFinite(r.floatPnl) ? r.floatPnl : 0;
-    const dv = isFinite(r.div) ? r.div : 0;
-    let delta = fp, divDay = dv;
-    if (prev){ delta -= isFinite(prev.floatPnl) ? prev.floatPnl : 0; divDay -= isFinite(prev.div) ? prev.div : 0; }
-    map[r.d] = { pnl: delta + divDay, floatPnl: fp, divDay: Math.max(0, divDay), div: dv, mv: r.mv, cost: r.cost, net: r.net };
-    prev = r;
-  });
-  return map;
-}
-function calAnchorMonth(){
-  const def = new Date();
-  let y = def.getFullYear(), m = def.getMonth() + 1;
-  const a = state.settings && state.settings.calAnchor;
-  if (a){ const p = String(a).split('-'); if (p.length === 2 && p[0].length === 4 && p[1].length === 2){ y = +p[0]; m = +p[1]; } }
-  return { y, m };
-}
-function moneyCompact(v){
-  const s = v >= 0 ? '+' : '-';
-  const a = Math.abs(v);
-  if (a >= 10000) return s + (a / 10000).toFixed(2) + '万';
-  if (a >= 100) return s + a.toFixed(0);
-  return s + a.toFixed(1);
-}
-function pnlCalendarHTML(){
-  const map = pnlByDay();
-  const days = Object.keys(map);
-  if (!days.length) return '<div class="empty">暂无每日净值快照——每天 15:05 收盘后自动记录，打开页面也会记录「今日」。</div>';
-  const vals = days.map(d => Math.abs(map[d].pnl)).filter(v => isFinite(v) && v > 0);
-  const maxAbs = vals.length ? Math.max.apply(null, vals) : 1;
-  const WK = ['日','一','二','三','四','五','六'];
-  const am = calAnchorMonth();
-  const months = [-2, -1, 0].map(off => { let y = am.y, m = am.m + off; while (m < 1){ m += 12; y--; } while (m > 12){ m -= 12; y++; } return { y, m }; });
-  const mm = z => z.y + '-' + String(z.m).padStart(2,'0');
-  const cell = (y, m, d) => {
-    const key = y + '-' + String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0');
-    const rec = map[key];
-    let cls = 'cal-cell', inner = '<span class="cal-d">' + d + '</span>';
-    if (rec){
-      const p = rec.pnl, mag = maxAbs ? Math.min(1, Math.abs(p) / maxAbs) : 0;
-      const tone = p > 0 ? 'up' : (p < 0 ? 'down' : 'flat');
-      cls += ' has ' + tone + (mag > 0.66 ? ' s3' : (mag > 0.33 ? ' s2' : ' s1'));
-      if (Math.abs(p) > 0.005) inner += '<span class="cal-p ' + (p >= 0 ? 'up' : 'down') + '">' + moneyCompact(p) + '</span>';
-    }
-    return '<div class="' + cls + '" data-cal-date="' + key + '">' + inner + '</div>';
-  };
-  let html = '<div class="cal-nav">' +
-    '<button class="btn-sm" data-cal-nav="-1">‹ 更早</button>' +
-    '<span class="cal-range">' + mm(months[0]) + ' → ' + mm(months[2]) + '</span>' +
-    '<button class="btn-sm" data-cal-nav="1">更近 ›</button>' +
-    '<button class="btn-sm" data-cal-nav="0">今</button></div>';
-  html += '<div class="cal-grid-wrap">';
-  months.forEach(mo => {
-    const startW = new Date(mo.y, mo.m - 1, 1).getDay();
-    const dim = new Date(mo.y, mo.m, 0).getDate();
-    let cells = '';
-    for (let i = 0; i < startW; i++) cells += '<div class="cal-cell blank"></div>';
-    for (let d = 1; d <= dim; d++) cells += cell(mo.y, mo.m, d);
-    html += '<div class="cal-month"><div class="cal-mh">' + mo.y + '-' + String(mo.m).padStart(2,'0') + '</div>' +
-      '<div class="cal-wk">' + WK.map(w => '<span>' + w + '</span>').join('') + '</div>' +
-      '<div class="cal-grid">' + cells + '</div></div>';
-  });
-  html += '</div><div class="cal-detail" id="calDetail">点击任意有记录的日期，查看当日盈亏 / 浮盈 / 分红与交易明细。</div>';
-  return html;
-}
-function calDetailHTML(key){
-  const map = pnlByDay();
-  const rec = map[key];
-  if (!rec) return '该日（' + key + '）无净值记录。';
-  const txs = [];
-  state.holdings.forEach(h => (h.txs||[]).forEach(t => { if (String(t.date||'')===key) txs.push({ name: h.name||h.code, side: t.side, shares: t.shares, price: t.price }); }));
-  (state.trades||[]).forEach(t => { if (String(t.date||'')===key) txs.push({ name: t.name||t.code, side: 'T', shares: t.shares, price: (Number(t.sellPrice)+Number(t.buyPrice))/2 }); });
-  const txRows = txs.length ? txs.map(t =>
-    '<div class="ds-move"><span class="ds-name">' + esc(t.name) + '</span>' +
-    '<span class="' + (t.side==='buy'?'up':(t.side==='sell'?'down':'flat')) + '">' + (t.side==='buy'?'加仓':(t.side==='sell'?'减仓':'做T')) + '</span>' +
-    '<span class="mono">' + (t.shares||0) + ' 股 @ ' + price4(t.price) + '</span></div>').join('')
-    : '<div class="empty">当日无交易记录</div>';
-  return '<div class="cal-dt-title"><b>' + key + '</b> · 当日盈亏 <b class="' + (rec.pnl>=0?'up':'down') + '">' + sign2(rec.pnl) + '</b></div>' +
-    '<div class="wr-row"><span class="cal-dk">收盘浮盈</span><b class="' + (rec.floatPnl>=0?'up':'down') + '">' + money(rec.floatPnl) + '</b>' +
-    '<span class="cal-dk">当日分红</span><b class="up">' + money(rec.divDay) + '</b>' +
-    '<span class="cal-dk">市值</span><b>' + money(rec.mv) + '</b>' +
-    '<span class="cal-dk">累计净投入</span><b>' + money(rec.net) + '</b></div>' +
-    '<div class="ds-sub">当日交易（' + txs.length + ' 笔）</div>' + txRows;
-}
-
 function renderAnalysis(){
   const box = document.getElementById('analysisBody'); if (!box) return;
-  const att = returnAttribution(), ind = industryAgg(), rows = snapshotRows();
+  const ind = industryAgg(), rows = snapshotRows();
   const range = state.settings.analysisRange || 'all';
   const bench = state.settings.benchmark || '';
   let view = rows; if (range === '30') view = rows.slice(-30); else if (range === '90') view = rows.slice(-90);
@@ -3956,19 +3849,6 @@ function renderAnalysis(){
     curveHTML += '<div class="an-sub">区间：' + first.d + ' → ' + last.d + ' ｜ 市值 ' + money(last.mv) +
       ' ｜ 累计净投入 ' + money(last.net) + ' ｜ 差额 ' + sign2(grow) + ' ｜ 共 ' + rows.length + ' 个记录日</div>';
   }
-
-  /* 2) 收益归因 */
-  const roiTxt = isFinite(att.roi) ? (att.roi >= 0 ? '+' : '') + att.roi.toFixed(3) + '%' : '—';
-  const attrHTML =
-    '<div class="kpi-grid">' +
-    kpi2('金蛋(= 清仓净收益 + 持仓浮动)', sign2(att.totalPnl), cls(att.totalPnl)) +
-    kpi2('清仓净收益(已实现·落袋)', sign2(att.liquidatedNet), cls(att.liquidatedNet)) +
-    kpi2('持仓浮动收益(实时)', sign2(att.holdFloat), cls(att.holdFloat)) +
-    kpi2('累计分红(已摊入成本)', '+' + money(att.divTotal), '') +
-    kpi2('收益率 = 金蛋 ÷ 峰值投入', roiTxt, cls(att.roi)) +
-    '</div>' +
-    '<div class="an-note"><b>计算依据</b>：<b>金蛋 = 清仓净收益 + 持仓浮动收益</b>，与「总览」金蛋完全一致（同源同算、不重不漏）。' +
-    '分红已摊入成本不重复计；<b>收益率 = 金蛋 ÷ 峰值投入</b>（峰值投入 = 历史最多压进本金，最贴近真实占用、不被申赎稀释）。</div>';
 
   /* 3) 行业暴露 */
   let sectorWarn = '';
@@ -4073,20 +3953,14 @@ function renderAnalysis(){
     '<div class="seg">' + ['30:近30天', '90:近90天', 'all:全部'].map(r => { const [v, t] = r.split(':'); return '<button data-an-range="' + v + '" class="' + (range === v ? 'on' : '') + '">' + t + '</button>'; }).join('') + '</div>' +
     '<div class="seg bench-seg" title="叠加基准指数（手动开启才会联网拉取日K，缓存1天）">' + [['','关'],['hs300','沪深300'],['zzqx','中证全指'],['both','都']].map(r => { const v = r[0], t = r[1]; return '<button data-bench="' + v + '" class="' + (bench === v ? 'on' : '') + '">' + t + '</button>'; }).join('') + '</div></div>' +
     '<div class="panel-body">' + curveHTML + '</div></div>' +
-    '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>收益归因</div></div>' +
-    '<div class="panel-body">' + attrHTML + '</div></div>' +
     '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>行业 / 板块分布</div>' +
     '<button class="btn-sm" id="btnRefreshIndCon" title="重新识别全部持仓的申万行业 + 概念标签（行业=东财数据中心申万一级，概念=离线概念表+名称推断）">刷新行业/概念</button>' +
     '<div class="panel-sub">单一行业 > ' + SECTOR_WARN_PCT + '% 预警 · 仅统计当前持仓标的 · 行业取自申万一级行业（东财数据中心，v68.13.8）</div></div>' +
     '<div class="panel-body">' + industryHTML + '</div></div>' +
-    typeDistHTML() +
     pnlContribHTML() +
     '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>每日收盘小结</div>' +
     '<div class="panel-sub">最近交易日持仓变动 + 明日关注（跌>3% 可观察 · 涨>5% 可高抛）</div></div>' +
     '<div class="panel-body">' + dailyCloseSummaryHTML() + '</div></div>' +
-    '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>盈亏日历</div>' +
-    '<div class="panel-sub">每日盈亏热力图（红涨绿跌 · 近 3 个月）· ‹/› 翻月 · 点击有记录的日期看明细 · 数据来自每日净值快照</div></div>' +
-    '<div class="panel-body">' + pnlCalendarHTML() + '</div></div>' +
     '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>月度资金流水</div>' +
     '<div class="panel-sub">近 12 个月买入/卖出/分红（红=买入 · 绿=卖出 · 净值=买入−卖出）</div></div>' +
     '<div class="panel-body">' + monthlyFlowHTML() + '</div></div>' +
@@ -4095,17 +3969,6 @@ function renderAnalysis(){
     '<div class="panel-body">' + alertHTML + '</div></div>';
   box.querySelectorAll('[data-an-range]').forEach(b => b.onclick = () => { state.settings.analysisRange = b.dataset.anRange; persist.settings(); renderAnalysis(); });
   box.querySelectorAll('[data-bench]').forEach(b => b.onclick = () => { state.settings.benchmark = b.dataset.bench; persist.settings(); renderAnalysis(); });
-  const calWrap = box.querySelector('.cal-grid-wrap');
-  if (calWrap) calWrap.addEventListener('click', e => { const c = e.target.closest('[data-cal-date]'); if (!c) return; const det = box.querySelector('#calDetail'); if (det) det.innerHTML = calDetailHTML(c.dataset.calDate); });
-  box.querySelectorAll('[data-cal-nav]').forEach(b => b.onclick = () => {
-    const am = calAnchorMonth(); let y = am.y, m = am.m + Number(b.dataset.calNav);
-    while (m < 1){ m += 12; y--; } while (m > 12){ m -= 12; y++; }
-    const now = new Date(); const cy = now.getFullYear(), cm = now.getMonth() + 1;
-    if (Number(b.dataset.calNav) >= 0 && (y > cy || (y === cy && m > cm))){ y = cy; m = cm; }
-    state.settings.calAnchor = y + '-' + String(m).padStart(2,'0');
-    persist.settings(); renderAnalysis();
-  });
-
   loadBenchmarks(view);   /* 手动叠加基准：联网拉指数日K并归一化叠加（缓存1天） */
   const nb = box.querySelector('#btnEnableNotify');
   if (nb) nb.onclick = () => { try { if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') Notification.requestPermission().then(p => toast('浏览器通知' + (p === 'granted' ? '已开启' : '保持关闭'), 'info')); else toast('浏览器通知已开启或不支持', 'info'); } catch(e){ toast('通知开启失败：' + e.message, 'err'); } };
@@ -4302,6 +4165,93 @@ function renderZuxunDealCards(){
     };
     node.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); node.blur(); } });
     node.addEventListener('blur', commit);
+  });
+}
+
+/* ============================ 养鹅心法 · 总纲可编辑（v68.40） ============================
+   心法总纲 10 条 + Hero 座右铭均可自定义：存 state.settings.creedRules / creedHero，
+   随 settings 一并 persist（localStorage）并走云备份导出/导入 + Supabase 全手动同步链路。
+   编辑方式：卡片右上角 ✎ 或点文字直接改（contenteditable），失焦/回车保存。 */
+function getCreedRules(){
+  const cfg = state.settings || {};
+  const def = (DEFAULT_SETTINGS.creedRules || []);
+  const arr = Array.isArray(cfg.creedRules) ? cfg.creedRules : def;
+  /* 兼容旧数据：缺字段的补默认值 */
+  return arr.map((r, i) => ({
+    ic: String(r.ic || (def[i] && def[i].ic) || '📌'),
+    t:  String(r.t  || (def[i] && def[i].t)  || ''),
+    d:  String(r.d  || (def[i] && def[i].d)  || '')
+  }));
+}
+function renderCreedRules(){
+  const grid = document.getElementById('creedRulesGrid'); if (!grid) return;
+  const rules = getCreedRules();
+  grid.innerHTML = rules.map((r, i) =>
+    '<div class="creed-card" data-cr="' + i + '">' +
+      '<div class="cc-ic">' + esc(r.ic) + '</div>' +
+      '<div class="cc-bd">' +
+        '<div class="cc-t" contenteditable="true" data-crf="t" data-i="' + i + '" title="点击编辑标题">' + esc(r.t) + '</div>' +
+        '<div class="cc-d" contenteditable="true" data-crf="d" data-i="' + i + '" title="点击编辑内容">' + esc(r.d) + '</div>' +
+      '</div>' +
+      '<button class="cc-edit" data-act="delCreedRule" data-i="' + i + '" title="删除这条">✕</button>' +
+    '</div>').join('');
+  renderCreedHero();
+}
+function renderCreedHero(){
+  const cfg = (state.settings || {}).creedHero || DEFAULT_SETTINGS.creedHero;
+  const main = document.getElementById('creedHeroMain'), sub = document.getElementById('creedHeroSub');
+  if (main){
+    main.innerHTML = '<span contenteditable="true" data-herof="main" title="点击编辑">' + esc(cfg.main || '') + '</span>' +
+      '<span class="tilde" contenteditable="true" data-herof="tilde" title="点击编辑">' + esc(cfg.tilde || '') + '</span>';
+  }
+  if (sub){ sub.textContent = cfg.sub || ''; sub.setAttribute('contenteditable', 'true'); sub.setAttribute('data-herof', 'sub'); }
+}
+function saveCreedRules(){
+  try { state.settings.creedRules = getCreedRules(); persist.settings(); } catch(e){}
+}
+function bindCreedEditor(){
+  /* 幂等绑定：整页事件委托，绑定一次 */
+  if (window.__creedBound) return;
+  window.__creedBound = true;
+  const commit = el => {
+    const i = Number(el.dataset.i), f = el.dataset.crf;
+    if (el.dataset.crf){
+      const rules = getCreedRules();
+      if (rules[i] && f in rules[i]){ rules[i][f] = el.textContent.trim(); state.settings.creedRules = rules; persist.settings(); }
+    } else if (el.dataset.herof){
+      const hero = Object.assign({}, (state.settings || {}).creedHero || DEFAULT_SETTINGS.creedHero);
+      hero[el.dataset.herof] = el.textContent.trim(); state.settings.creedHero = hero; persist.settings();
+    }
+  };
+  document.addEventListener('focusout', e => {
+    const el = e.target;
+    if (el && el.getAttribute && el.getAttribute('contenteditable') === 'true' &&
+        (el.dataset.crf !== undefined || el.dataset.herof !== undefined)) commit(el);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true'){
+      e.preventDefault(); e.target.blur();
+    }
+  });
+  document.addEventListener('click', e => {
+    const del = e.target.closest('[data-act="delCreedRule"]');
+    if (del){
+      const rules = getCreedRules(); rules.splice(Number(del.dataset.i), 1);
+      state.settings.creedRules = rules; persist.settings(); renderCreedRules();
+      toast('已删除一条心法纪律', 'ok'); return;
+    }
+    if (e.target.closest('#btnAddCreedRule')){
+      const rules = getCreedRules(); rules.push({ ic:'📌', t:'新纪律', d:'点击这里编辑内容…' });
+      state.settings.creedRules = rules; persist.settings(); renderCreedRules();
+      toast('已新增一条，点文字即可编辑', 'ok'); return;
+    }
+    if (e.target.closest('#btnEditCreedHero')){
+      const main = document.getElementById('creedHeroMain'), sub = document.getElementById('creedHeroSub');
+      const on = main && main.classList.toggle('editing');
+      if (main) main.querySelectorAll('[contenteditable]').forEach(x => x.focus());
+      else if (sub) sub.focus();
+      toast(on ? '座右铭已进入编辑态，点空白处保存' : '座右铭已保存', 'info');
+    }
   });
 }
 
@@ -6531,7 +6481,9 @@ const STATS_COLS = [
   { key:'sellAmt',label:'总卖出含费',cls:'',  type:'num',  get:(s) => Number(s[6]) },
   { key:'netInv', label:'净投入',    cls:'',  type:'num',  get:(s) => Number(s[7]) },
   { key:'netShr', label:'净份额',    cls:'',  type:'num',  get:(s) => { const v = Number(s[10]); return Math.abs(v) < 1 ? 0 : v; } },
-  { key:'total',  label:'交易总次数',cls:'',  type:'num',  get:(s) => Number(s[11]) }
+  { key:'total',  label:'交易总次数',cls:'',  type:'num',  get:(s) => Number(s[11]) },
+  /* v68.40：默认排序列（最近交易日期），仅用于排序，不显示表头/单元格 */
+  { key:'last',   label:'最近交易',   cls:'',  type:'text', get:(s) => String(s[12] || ''), hidden:true }
 ];
 function sortStatsRows(rows){
   const key = state.settings.statsSortKey;
@@ -7010,7 +6962,7 @@ function renderStats(){
   const sumNet = st.reduce((a, s) => a + s[7], 0);
   /* 可排序表头 */
   const sSortKey = state.settings.statsSortKey, sSortDir = state.settings.statsSortDir;
-  const statsThs = STATS_COLS.map(col => {
+  const statsThs = STATS_COLS.filter(col => !col.hidden).map(col => {
     const on = col.key === sSortKey;
     const ind = on ? (sSortDir === 'asc' ? '▲' : '▼') : '⇅';
     return '<th' + (col.cls ? ' class="' + col.cls + (on ? ' sorted' : '') + '"' : (on ? ' class="sorted"' : '')) +
@@ -7033,12 +6985,13 @@ function statsFromTx(){
   const rows = [];
   (state.holdings || []).forEach(h => {
     const eff = effType(h.code, h.type || 'stock', h.typeLocked);
-    let buyCnt = 0, sellCnt = 0, buyAmt = 0, sellAmt = 0, buyShares = 0, sellShares = 0;
+    let buyCnt = 0, sellCnt = 0, buyAmt = 0, sellAmt = 0, buyShares = 0, sellShares = 0, lastDate = '';
     (h.txs || []).forEach(t => {
       const p = Number(t.price) || 0, sh = Number(t.shares) || 0, f = Number(t.fee) || 0;
       if (sh <= 1e-9) return;  // 分红行不计入买卖
       if (t.side === 'buy'){ buyCnt++; buyAmt += p * sh + f; buyShares += sh; }
       else { sellCnt++; sellAmt += p * sh + f; sellShares += sh; }
+      if (String(t.date || '') > lastDate) lastDate = String(t.date || '');   /* v68.40：最近交易日期，供统计页默认排序 */
     });
     if (!buyCnt && !sellCnt) return;
     const totalCnt = buyCnt + sellCnt;
@@ -7047,7 +7000,7 @@ function statsFromTx(){
       buyCnt, sellCnt, Math.round(buyAmt * 100) / 100, Math.round(sellAmt * 100) / 100,
       Math.round((buyAmt - sellAmt) * 100) / 100,
       Math.round(buyShares * 10000) / 10000, Math.round(sellShares * 10000) / 10000,
-      Math.round((buyShares - sellShares) * 10000) / 10000, totalCnt
+      Math.round((buyShares - sellShares) * 10000) / 10000, totalCnt, lastDate
     ]);
   });
   return rows;
@@ -9724,6 +9677,8 @@ function init(){
   try { bindAnalysis(); } catch(e){}
   /* 养鹅心法 · 买卖纪律卡片（阈值 inline-edit，首次启动渲染一次）+ 心法速览 */
   try { renderZuxunDealCards(); renderCreedStats(); } catch(e){}
+  /* v68.40：心法总纲可编辑（首次渲染 + 绑定） */
+  try { bindCreedEditor(); renderCreedRules(); } catch(e){}
   /* 行业自动识别（A股全栈数据技能：东财申万行业/基金主题词）：仅填充空行业字段，非破坏性；依赖网络，失败静默 */
   /* 1BK_V68.13.3：先应用离线精准行业表（零请求），再在线兜底 */
   try { applyIndustryMap(); } catch(e){}
