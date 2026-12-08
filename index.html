@@ -1251,7 +1251,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.006<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.007<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1681,7 +1681,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.006 · 2026-12-08 12:07 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.007 · 2026-12-08 12:16 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1707,7 +1707,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
               <!-- v68.42.1.006：Key 输入直接内联，打开设置页就能看见，不用先进弹窗找 -->
               <div id="aiInlineBox" style="margin-top:10px;padding:10px 12px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px">
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
-                  <span style="font-size:12px;color:var(--txt-2);min-width:66px">主力通道</span>
+                  <span style="font-size:12px;color:var(--txt-2);min-width:66px">通道顺序</span>
                   <select id="aiProvInline" style="flex:0 0 240px;max-width:100%;padding:7px 9px"></select>
                 </div>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
@@ -1769,8 +1769,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.42.1.006';
-const APP_BUILD   = '2026-12-08 12:07';
+const APP_VERSION = '1BK_V68.42.1.007';
+const APP_BUILD   = '2026-12-08 12:16';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -6242,10 +6242,29 @@ function refreshAiCfgDesc(){
     el.textContent = '尚未配置 Key · 点「AI 设置」粘贴 Key，再按「保存并测试」· Key 仅存本机浏览器（换域名需重填）';
     return;
   }
-  const primary = c.provider === 'modelscope' ? 'ModelScope' : 'DeepSeek';
-  const usable = c.provider === 'modelscope' ? ms : ds;
+  const usable = aiAttemptOrder().length > 0;
   el.textContent = '已配置：' + [ms ? 'ModelScope' : '', ds ? 'DeepSeek' : ''].filter(Boolean).join(' + ') +
-    ' · 主力 ' + primary + (usable ? '' : '（该通道未填 Key，自动走备用）') + ' · AI 只解读真实数据';
+    ' · 顺序：' + aiOrderText() + (usable ? '' : '（两个通道都没 Key）') + ' · AI 只解读真实数据';
+}
+/* v68.42.1.007：把「实际调用顺序」写成人话，让用户一眼看到走的是哪条通道 */
+function aiOrderText(){
+  const o = aiAttemptOrder();
+  return o.length
+    ? o.map(p => p === 'modelscope' ? 'ModelScope（免费优先）' : 'DeepSeek（仅兜底）').join(' → ')
+    : '两个通道都没 Key';
+}
+/* 同步设置页内联表单的「通道顺序」显示（魔搭已填 Key 时锁定，防止误扣费） */
+function syncAiInlineState(){
+  const sel = document.getElementById('aiProvInline'), st = document.getElementById('aiInlineState');
+  const order = aiAttemptOrder();
+  const msHas = order.indexOf('modelscope') >= 0;
+  if (sel){
+    sel.value = msHas ? 'modelscope' : (order[0] || 'modelscope');
+    sel.disabled = msHas;
+  }
+  if (st) st.textContent = order.length
+    ? ('实际顺序：' + aiOrderText() + (msHas ? ' · 免费通道已锁定优先' : ''))
+    : '两个都空 → 先粘贴一个再保存';
 }
 /* v68.42.1.006：写配置的唯一入口（设置页内联表单 / 弹窗共用），避免两处逻辑漂移 */
 function applyAICfg(f){
@@ -6259,11 +6278,9 @@ function applyAICfg(f){
   refreshAiCfgDesc();
   /* 同步设置页内联输入（弹窗保存后内联框也要跟着变） */
   const kMs = document.getElementById('aiKeyMsInline'), kDs = document.getElementById('aiKeyDsInline');
-  const sel = document.getElementById('aiProvInline'), st = document.getElementById('aiInlineState');
   if (kMs && kMs.value !== f.keyMs) kMs.value = f.keyMs;
   if (kDs && kDs.value !== f.keyDs) kDs.value = f.keyDs;
-  if (sel) sel.value = f.provider;
-  if (st) st.textContent = (f.keyMs || f.keyDs) ? '已保存到本机浏览器 ✓' : '两个都空 → 先粘贴一个再保存';
+  syncAiInlineState();
   return f;
 }
 /* 设置页内联 Key 表单：打开设置页即可见，不用先点「AI 设置」找弹窗 */
@@ -6276,13 +6293,12 @@ function initAiInline(){
   const kMs = document.getElementById('aiKeyMsInline'), kDs = document.getElementById('aiKeyDsInline');
   const st = document.getElementById('aiInlineState'), btn = document.getElementById('btnAiSaveInline');
   if (sel){
-    sel.innerHTML = '<option value="modelscope">ModelScope 魔搭（免费主力，推荐）</option>' +
-      '<option value="deepseek">DeepSeek（备用，付费）</option>';
-    sel.value = cfg.provider || 'modelscope';
+    sel.innerHTML = '<option value="modelscope">ModelScope 魔搭（免费优先）</option>' +
+      '<option value="deepseek">DeepSeek（仅兜底）</option>';
   }
   if (kMs) kMs.value = cfg.keys.modelscope || '';
   if (kDs) kDs.value = cfg.keys.deepseek || '';
-  if (st) st.textContent = (cfg.keys.modelscope || cfg.keys.deepseek) ? '已保存过 Key，可直接改后再点保存' : '两个都空 → 先粘贴一个再保存';
+  syncAiInlineState();
   if (!btn) return;
   btn.onclick = async () => {
     const out = document.getElementById('aiInlineOut');
@@ -6319,7 +6335,10 @@ function openAIConfig(){
   mask = document.createElement('div');
   mask.id = 'aiCfgMask';
   mask.className = 'modal-mask';
-  const provOpt = (v, label) => '<option value="' + v + '"' + (cfg.provider === v ? ' selected' : '') + '>' + label + '</option>';
+  /* v68.42.1.007：顺序固定 ModelScope 优先，下拉只反映实际首选 */
+  const _order = aiAttemptOrder();
+  const selProv = _order.indexOf('modelscope') >= 0 ? 'modelscope' : (_order[0] || cfg.provider || 'modelscope');
+  const provOpt = (v, label) => '<option value="' + v + '"' + (selProv === v ? ' selected' : '') + '>' + label + '</option>';
   /* v68.42.1.002：选项文字带短标签，选中后下方显示人话解释 */
   const modelOpt = (prov, m) => {
     const h = (MODEL_HINTS[prov] || {})[m] || {};
@@ -6330,10 +6349,11 @@ function openAIConfig(){
     '<h3>财报 AI 解读 · 双通道设置</h3>' +
     '<div class="fin-note" style="margin:0 0 12px">AI 只解读财报面板已抓取的真实数据（东财 F10 等），不新增任何数字。<b>ModelScope = 免费主力</b>（每日 250 魔粒；需绑定阿里云实名），<b>DeepSeek = 备用</b>（主力失败自动切换）。Key 仅存本机浏览器，随 JSON 备份 / 手动云同步；请勿把含 Key 的备份发到公开渠道。</div>' +
     '<div class="fin-note" id="aiCfgState" style="margin:0 0 12px;line-height:1.9">' + aiKeyStateHTML(cfg) + '</div>' +
-    '<div class="field" style="margin-bottom:10px"><label class="fl">主力通道</label>' +
+    '<div class="field" style="margin-bottom:10px"><label class="fl">通道顺序 <span style="font-weight:400;color:var(--muted)">（固定 ModelScope 免费优先，失败自动降级 DeepSeek）</span></label>' +
       '<select id="aiProvider" style="width:100%;padding:8px 10px">' +
-        provOpt('modelscope','ModelScope 魔搭（免费主力，推荐）') + provOpt('deepseek','DeepSeek（备用，付费）') +
-      '</select></div>' +
+        provOpt('modelscope','ModelScope 魔搭（免费优先 · 推荐）') + provOpt('deepseek','DeepSeek（仅兜底）') +
+      '</select>' +
+      '<div class="fin-note" style="margin:8px 0 0;font-size:11px">当前顺序：' + esc(aiOrderText()) + '</div></div>' +
     '<div class="field" style="margin-bottom:10px"><label class="fl">ModelScope Key（ms- 开头）</label>' +
       '<input id="aiKeyMs" type="password" value="' + esc(cfg.keys.modelscope || '') + '" placeholder="ms-..." style="width:100%;padding:8px 10px"></div>' +
     '<div class="field" style="margin-bottom:10px"><label class="fl">ModelScope 模型 <span style="font-weight:400;color:var(--muted)">（没特殊需求就选第一个）</span></label>' +
@@ -6471,40 +6491,48 @@ async function callAI(prompt, providerOverride){
   } finally { clearTimeout(timer); }
 }
 /* 主备降级：先主力 provider，失败自动切另一个（ModelScope↔DeepSeek） */
-async function aiCallWithFallback(prompt){
+/* v68.42.1.007：实际尝试顺序，ModelScope 恒在首位（免费额度先用完），DeepSeek 仅兜底。
+   只收录真正填了 Key 的通道，空 Key 的不会进队列。 */
+function aiAttemptOrder(){
   const cfg = finAIConfig();
-  const primary = cfg.provider || 'modelscope';
-  const backup = primary === 'modelscope' ? 'deepseek' : 'modelscope';
-  const hasKey = p => !!(cfg.keys && cfg.keys[p] && cfg.keys[p].trim());
-  if (!hasKey(primary) && !hasKey(backup)) throw new Error('未配置任何 AI Key，请在设置页填写 ModelScope 或 DeepSeek Key');
-  if (!hasKey(primary)) return await callAI(prompt, backup);
-  try {
-    return await callAI(prompt, primary);
-  } catch (e){
-    if (!hasKey(backup)) throw e;
+  const has = p => !!(cfg.keys && String(cfg.keys[p] || '').trim());
+  const order = [];
+  if (has('modelscope')) order.push('modelscope');
+  if (has('deepseek')) order.push('deepseek');
+  return order;
+}
+async function aiCallWithFallback(prompt){
+  /* v68.42.1.007：顺序固定为「ModelScope 免费优先」——只看谁有 Key，不看 provider，
+     避免用户误选过 DeepSeek 之后每走一次都扣钱。失败自动降级到下一个有 Key 的通道。 */
+  const order = aiAttemptOrder();
+  const label = p => p === 'modelscope' ? 'ModelScope' : 'DeepSeek';
+  if (!order.length) throw new Error('未配置任何 AI Key，请在设置页填写 ModelScope 或 DeepSeek Key');
+  let lastErr = null;
+  for (let i = 0; i < order.length; i++){
     try {
-      const text = await callAI(prompt, backup);
-      toast('主力 AI（' + (primary === 'modelscope' ? 'ModelScope' : 'DeepSeek') + '）失败，已自动切换备用', 'warn');
+      const text = await callAI(prompt, order[i]);
+      if (i > 0) toast('已切换到备用 AI（' + label(order[i]) + '）', 'warn');
       return text;
-    } catch (e2){ throw new Error('主备 AI 均失败：' + e.message + ' / ' + e2.message); }
+    } catch(e){
+      lastErr = e;
+      if (i === order.length - 1) break;
+    }
   }
+  throw new Error(order.length > 1 ? ('两个通道均失败：' + (lastErr && lastErr.message)) : (lastErr && lastErr.message || 'AI 调用失败'));
 }
 /* 兼容别名（保留旧名供测试/外部调用） */
 async function callDeepSeek(prompt){ return await aiCallWithFallback(prompt); }
 
-/* v68.42.1.005：智能测试连接 —— 优先测主选通道；主选通道没填 Key 就测另一侧并标记，
-   解决「明明粘贴了 DeepSeek Key，却因为主力是 ModelScope 被报未配置」的误解 */
+/* v68.42.1.005：智能测试连接 —— 优先测 ModelScope（免费优先顺序的首位），
+   只有它没填 Key 时才测 DeepSeek 并标记 fallback，
+   解决「明明粘贴了 Key，却被告知未配置」的误解 */
 async function testAIConnection(){
   const cfg = finAIConfig();
-  const has = p => !!(cfg.keys && cfg.keys[p] && String(cfg.keys[p]).trim());
-  const primary = cfg.provider || 'modelscope';
-  const backup = primary === 'modelscope' ? 'deepseek' : 'modelscope';
+  const order = aiAttemptOrder();
   const label = p => p === 'modelscope' ? 'ModelScope' : 'DeepSeek';
-  let target = primary, fallback = false;
-  if (!has(primary)){
-    if (has(backup)){ target = backup; fallback = true; }
-    else throw new Error('两个通道都没填 Key：请先粘贴 ModelScope（ms- 开头）或 DeepSeek（sk- 开头）Key 并保存');
-  }
+  if (!order.length) throw new Error('两个通道都没填 Key：请先粘贴 ModelScope（ms- 开头）或 DeepSeek（sk- 开头）Key 并保存');
+  const target = order[0];
+  const fallback = target === 'deepseek';   /* 只有魔搭没配 Key 才算是「退到备用」 */
   const modelId = (cfg.modelSel && cfg.modelSel[target]) || cfg.model || '';
   const txt = await callAI({ sys:'你是测试助手', user:'只回复两个字：正常' }, target);
   return { provider: target, providerLabel: label(target), model: modelId, fallback, text: String(txt == null ? '' : txt).trim() };
