@@ -492,19 +492,12 @@ tr.row-warn td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
 .ds-watch.up{background:rgba(229,72,77,.08);color:var(--up);border:1px solid rgba(229,72,77,.25)}
 .ds-watch.down{background:rgba(21,163,74,.08);color:var(--down);border:1px solid rgba(21,163,74,.25)}
 /* 1BK_V68.13.1.041：盈亏日历 / 周报 */
-.cal-grid-wrap{display:flex;flex-wrap:wrap;gap:16px}
 .cal-nav{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .cal-nav .btn-sm{padding:3px 10px;font-size:12px}
-.cal-range{font-size:12.5px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;min-width:150px;text-align:center}
-.cal-month{width:232px;flex:0 0 auto}
-.cal-mh{font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px}
 .cal-wk{display:grid;grid-template-columns:repeat(7,1fr);font-size:9px;color:var(--muted);text-align:center;margin-bottom:2px}
 .cal-wk span{padding:1px 0}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .cal-cell{position:relative;min-height:44px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line-2);padding:3px 2px;font-size:10px;cursor:default}
-.cal-cell.blank{background:transparent;border-color:transparent}
 .cal-cell.has{cursor:pointer}
-.cal-cell .cal-d{position:absolute;top:2px;left:4px;color:var(--muted);font-size:10px;font-weight:600}
 .cal-cell .cal-p{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cal-cell.flat{background:rgba(148,163,184,.12)}
 .cal-cell.up.s1{background:rgba(229,72,77,.18)} .cal-cell.up.s2{background:rgba(229,72,77,.34)} .cal-cell.up.s3{background:rgba(229,72,77,.55)}
@@ -513,9 +506,6 @@ tr.row-warn td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
 .cal-cell.has:hover{outline:1px solid var(--accent)}
 .cal-detail{margin-top:10px;background:var(--panel);border:1px solid var(--line-2);border-radius:9px;padding:10px 12px;font-size:12.5px;min-height:20px}
 .cal-detail b{font-variant-numeric:tabular-nums}
-.cal-dt-title{font-size:13px;margin-bottom:6px}
-.cal-dk{color:var(--muted);margin-right:6px}
-.wr-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;padding:3px 0}
 .an-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:1px}
 .an-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .an-metric{background:var(--panel);border:1px solid var(--line-2);border-radius:9px;padding:8px 10px}
@@ -660,18 +650,6 @@ tr.hold-total .tf-note{display:block;font-weight:400;font-size:11px;color:var(--
 #settleTable,#statsTable{max-height:60vh;overflow:auto}
 #settleTable table,#statsTable table{border-collapse:separate;border-spacing:0}
 #settleTable tfoot td,#statsTable tfoot td{position:sticky;bottom:0;z-index:3;background:var(--panel-2);box-shadow:0 -1px 0 var(--line)}
-/* 分析中心：主力资金流条形可视化（图文并茂） */
-.ff-sum{font-size:12px;color:var(--muted);margin-bottom:6px}
-.ff-list{display:flex;flex-direction:column;gap:3px}
-.ff-cap{font-size:12px;font-weight:700;margin:6px 0 2px}
-.ff-cap.up{color:var(--up)}.ff-cap.down{color:var(--down)}
-.ff-row{display:grid;grid-template-columns:84px 1fr 92px;align-items:center;gap:8px;font-size:12.5px}
-.ff-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
-.ff-track{height:8px;background:var(--panel-2);border-radius:5px;overflow:hidden}
-.ff-bar{height:100%;border-radius:5px;transition:width .4s}
-.ff-bar.up{background:linear-gradient(90deg,#f4b9b9,#e35d5d)}
-.ff-bar.down{background:linear-gradient(90deg,#aee3c4,#27ae60)}
-.ff-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 /* 预警与纪律：卡片化（图文并茂） */
 .an-warn{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-radius:9px;background:var(--panel-2);border-left:3px solid var(--line);margin-bottom:6px;font-size:12.5px;line-height:1.5}
 .an-warn .ic{font-size:14px;line-height:1.2;flex:none}
@@ -1251,7 +1229,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.010<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.011<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1446,11 +1424,9 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
           #page-analysis .seg button.on{background:var(--accent);color:#fff}
           #page-analysis .an-chart{background:#fff;border:1px solid var(--line-2);border-radius:10px;padding:6px}
           #page-analysis .an-sub{margin-top:8px;color:var(--txt-2);font-size:12px}
-          #page-analysis .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
           #page-analysis .kpi-card{background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px}
           #page-analysis .kpi-card .k{font-size:12px;color:var(--txt-2)}
           #page-analysis .kpi-card .v{font-size:20px;font-weight:700;margin-top:4px}
-          #page-analysis .an-note{margin-top:10px;font-size:12px;color:var(--txt-2);line-height:1.6;background:var(--panel-2);border-left:3px solid var(--accent);padding:8px 10px;border-radius:6px}
           #page-analysis .an-cols{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
           #page-analysis .an-pie{flex:0 0 220px}
           #page-analysis .an-table{flex:1;min-width:260px}
@@ -1466,39 +1442,41 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
         <div id="analysisBody"></div>
 
         <!-- A2 持仓体检日报：组合视角（全用本地真实数字，不拉额外接口） -->
-        <div class="panel" id="aiPortPanel">
+        <!-- v68.42.1.011：三个 AI 报告收敛为一个带切换的面板（结构体检 / 收盘复盘 / 持仓回顾） -->
+        <div class="panel" id="aiHubPanel">
           <div class="panel-head">
-            <div class="panel-title">🤖 持仓体检日报<span class="panel-sub">组合视角 · 持仓量/摊薄成本/浮盈/集中度/行业暴露 · 手动触发</span></div>
+            <div class="panel-title">🤖 AI 分析<span class="panel-sub">结构体检 · 收盘复盘 · 持仓回顾 —— 都只在手动点击时调用</span></div>
             <div class="spacer"></div>
-            <button class="btn-sm btn-primary" id="btnAiPort">生成体检日报</button>
+            <div class="seg" id="aiHubTabs">
+              <button type="button" data-ai="port" class="on">结构体检</button>
+              <button type="button" data-ai="review">收盘复盘</button>
+              <button type="button" data-ai="recall">持仓回顾</button>
+            </div>
           </div>
           <div class="fin-ai">
-            <div class="fa-body" id="aiPortBody"><div class="fa-empty">尚未生成 · 数据全取自本机记账与已抓行情，AI 不新增任何数字</div></div>
-          </div>
-        </div>
-
-        <!-- N3 收盘复盘日记：当天成交 + 盈亏 + 纪律对照，生成后按日期存档可翻看 -->
-        <div class="panel" id="aiReviewPanel">
-          <div class="panel-head">
-            <div class="panel-title">📔 收盘复盘日记<span class="panel-sub">当天真实成交 + 当日盈亏 + 心法对照 · 生成后存档，可翻历史</span></div>
-            <div class="spacer"></div>
-            <select id="aiReviewSel" style="max-width:168px;padding:6px 8px"></select>
-            <button class="btn-sm btn-primary" id="btnAiReview">生成今日复盘</button>
-          </div>
-          <div class="fin-ai">
-            <div class="fa-body" id="aiReviewBody"><div class="fa-empty">点「生成今日复盘」，把今天的真实成交与盈亏写成一篇存档；之后可在右侧下拉翻看历史</div></div>
-          </div>
-        </div>
-        <!-- 方向一：带记忆的持仓回顾（历史判断 + 当时快照 → 先核对兑现，再谈现在） -->
-        <div class="panel" id="aiRecallPanel">
-          <div class="panel-head">
-            <div class="panel-title">🧠 持仓回顾 · 带记忆<span class="panel-sub">调取这只票的历史 AI 判断 + 当时快照，先核对上次说的兑现没</span></div>
-            <div class="spacer"></div>
-            <select id="aiRecallSel" style="max-width:190px;padding:6px 8px"></select>
-            <button class="btn-sm btn-primary" id="btnAiRecall">生成回顾</button>
-          </div>
-          <div class="fin-ai">
-            <div class="fa-body" id="aiRecallBody"><div class="fa-empty">选一只持仓点「生成回顾」：AI 会先拿现在的数字核对上次的判断兑现了没，再谈现在该怎么看</div></div>
+            <div class="ai-view" data-view="port">
+              <div class="fa-head">
+                <div class="fa-note">组合<b>存量</b>结构检查：仓位分布、集中度、行业暴露、浮亏标的。<b>不重复当日涨跌</b>（当日看「每日收盘小结」）。</div>
+                <button class="btn-sm btn-primary" id="btnAiPort">生成结构体检</button>
+              </div>
+              <div class="fa-body" id="aiPortBody"><div class="fa-empty">尚未生成 · 数据全取自本机记账与已抓行情，AI 不新增任何数字</div></div>
+            </div>
+            <div class="ai-view" data-view="review" style="display:none">
+              <div class="fa-head">
+                <div class="fa-note">当天真实成交 + 当日盈亏 + 心法对照，写成一篇日记存档，可翻历史。</div>
+                <select id="aiReviewSel" style="max-width:168px;padding:6px 8px"></select>
+                <button class="btn-sm btn-primary" id="btnAiReview">生成今日复盘</button>
+              </div>
+              <div class="fa-body" id="aiReviewBody"><div class="fa-empty">点「生成今日复盘」，把今天的真实成交与盈亏写成一篇存档；之后可在右侧下拉翻看历史</div></div>
+            </div>
+            <div class="ai-view" data-view="recall" style="display:none">
+              <div class="fa-head">
+                <div class="fa-note">调取这只票的历史 AI 判断 + 当时快照，先核对上次说的兑现没，再谈现在。</div>
+                <select id="aiRecallSel" style="max-width:190px;padding:6px 8px"></select>
+                <button class="btn-sm btn-primary" id="btnAiRecall">生成回顾</button>
+              </div>
+              <div class="fa-body" id="aiRecallBody"><div class="fa-empty">选一只持仓点「生成回顾」：AI 会先拿现在的数字核对上次的判断兑现了没</div></div>
+            </div>
           </div>
         </div>
       </section>
@@ -1706,7 +1684,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.010 · 2026-12-08 14:06 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.011 · 2026-12-08 14:35 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1794,8 +1772,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.42.1.010';
-const APP_BUILD   = '2026-12-08 14:06';
+const APP_VERSION = '1BK_V68.42.1.011';
+const APP_BUILD   = '2026-12-08 14:35';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -4167,7 +4145,6 @@ function pnlContribHTML(){
     '<div class="panel-body"><div class="conc-list">' + items + '</div></div></div>';
 }
 
-function kpi2(label, val, clsN){ return '<div class="kpi-card"><div class="k">' + label + '</div><div class="v ' + (clsN || '') + '">' + val + '</div></div>'; }
 
 /* ============================ 祖训纪律引擎（规则引擎） ============================
    把「养鹅心法 · 投资祖训」的买卖纪律变成自动盯盘规则，按当前持仓实时检查：
@@ -4322,9 +4299,6 @@ function renderCreedHero(){
       '<span class="tilde" contenteditable="true" data-herof="tilde" title="点击编辑">' + esc(cfg.tilde || '') + '</span>';
   }
   if (sub){ sub.textContent = cfg.sub || ''; sub.setAttribute('contenteditable', 'true'); sub.setAttribute('data-herof', 'sub'); }
-}
-function saveCreedRules(){
-  try { state.settings.creedRules = getCreedRules(); persist.settings(); } catch(e){}
 }
 function bindCreedEditor(){
   /* 幂等绑定：整页事件委托，绑定一次 */
@@ -6736,26 +6710,26 @@ function buildPortfolioPrompt(){
   let ind = { segs: [] };
   try { ind = industryAgg(); } catch(e){}
   const float = totalMv - totalCost;
-  const sys = '你是严谨的投资组合体检助手。用户会提供他真实记账的组合数据。\n' +
+  const sys = '你是严谨的投资组合结构检查助手。用户会提供他真实记账的组合数据（存量持仓，不含当日行情讨论）。\n' +
     '硬性规则：\n' +
     '1. 只能使用用户给出的数字，严禁新增任何行情、新闻、财报、宏观数据或推测性事实。\n' +
     '2. 缺失或无法计算的项目必须写「数据缺失」，不得用 0 或估计值代替。\n' +
-    '3. 只描述现状与结构问题，不预测涨跌、不推荐买卖。\n' +
-    '4. 输出四段，每段以【标题】开头，段内每条以 - 开头单独一行：\n' +
-    '【组合体检】2-4 条要点：规模、盈亏、仓位结构\n' +
+    '3. 只描述持仓结构与存量问题，不预测涨跌、不推荐买卖。\n' +
+    '4. 不要讨论当日涨跌：当日行情另由「每日收盘小结」和「收盘复盘」负责，此处重复即为冗余。\n' +
+    '5. 输出四段，每段以【标题】开头，段内每条以 - 开头单独一行：\n' +
+    '【持仓结构】2-4 条要点：组合规模、仓位分布、成本结构（不要写当日涨跌）\n' +
     '【结构问题】指出集中度、行业暴露、浮亏标的等具体问题，必须引用标的名称与数字\n' +
     '【最该看的 3 只】按优先级列 3 只，每只一行「名称 → 原因（引用数字）」；不足 3 只时说明原因\n' +
     '【一句话结论】不超过 40 字\n' +
-    '5. 这是记账数据的体检报告，不是投资建议。使用简体中文，语气克制。';
-  let u = '【组合总览】持仓 ' + rows.length + ' 只 · 总市值 ' + aiYuan(totalMv) + ' · 总成本 ' + aiYuan(totalCost) +
+    '6. 这是记账数据的结构检查，不是投资建议。使用简体中文，语气克制。';
+  let u = '【组合存量】持仓 ' + rows.length + ' 只 · 总市值 ' + aiYuan(totalMv) + ' · 总成本 ' + aiYuan(totalCost) +
     ' · 合计浮动盈亏 ' + aiYuan(float) + '（' + (totalCost > 0 ? aiNum(float / totalCost * 100) + '%' : '数据缺失') + '）\n';
   u += '\n【逐只持仓】（按市值降序；成本=摊薄成本；占比=占组合市值）\n';
   rows.forEach((r, i) => {
     u += (i + 1) + '. ' + r.name + '(' + r.code + ') ' + r.type + ' · 市值 ' + aiYuan(r.mv) +
       ' · 占比 ' + (isFinite(r.w) ? aiNum(r.w) + '%' : '数据缺失') +
       ' · 浮动盈亏 ' + aiYuan(r.floatPnl) + '（' + (isFinite(r.roi) ? aiNum(r.roi) + '%' : '数据缺失') + '）' +
-      ' · 持有 ' + (isFinite(r.days) ? r.days + ' 天' : '数据缺失') +
-      (isFinite(r.todayPct) ? ' · 今日 ' + aiNum(r.todayPct) + '%' : '') + '\n';
+      ' · 持有 ' + (isFinite(r.days) ? r.days + ' 天' : '数据缺失') + '\n';
   });
   if (ind.segs && ind.segs.length){
     u += '\n【行业暴露】（申万一级，按市值占比）\n';
@@ -6854,7 +6828,7 @@ function buildDailyReviewPrompt(){
   return { sys, user: u, count: t.audit.rows.length + t.ops.length };
 }
 function initAiReview(){
-  const box = document.getElementById('aiReviewPanel');
+  const box = document.getElementById('aiReviewBody');
   if (!box || box.dataset.ready) return;
   box.dataset.ready = '1';
   const sel = document.getElementById('aiReviewSel');
@@ -7030,7 +7004,7 @@ function refreshAiRecallSelect(){
   return list.length;
 }
 function initAiRecall(){
-  const box = document.getElementById('aiRecallPanel');
+  const box = document.getElementById('aiRecallBody');
   if (!box || box.dataset.ready) return;
   box.dataset.ready = '1';
   const sel = document.getElementById('aiRecallSel');
@@ -7123,6 +7097,35 @@ function runAiPanel(opt){
   } catch(e){}
 }
 
+/* v68.42.1.011：三个 AI 报告收敛为一个 hub —— tab 切换视图，选择记在本机 settings */
+function initAiHub(){
+  const box = document.getElementById('aiHubPanel');
+  if (!box || box.dataset.ready) return;
+  box.dataset.ready = '1';
+  const tabs = box.querySelector('#aiHubTabs');
+  const views = box.querySelectorAll('.ai-view');
+  if (!tabs || !views.length) return;
+  const KEYS = ['port', 'review', 'recall'];
+  const apply = k => {
+    const key = KEYS.indexOf(k) >= 0 ? k : 'port';
+    tabs.querySelectorAll('button[data-ai]').forEach(b => b.classList.toggle('on', b.dataset.ai === key));
+    views.forEach(v => { v.style.display = (v.dataset.view === key) ? 'block' : 'none'; });
+    state.settings.aiHubView = key;
+    try { persist.settings(); } catch(e){}
+    if (key === 'recall'){
+      /* 切到回顾页：刷新标的列表并重绘时间线 */
+      try { if (typeof refreshAiRecallSelect === 'function') refreshAiRecallSelect(); } catch(e){}
+      const sel = document.getElementById('aiRecallSel');
+      if (sel && typeof sel.onchange === 'function'){ try { sel.onchange(); } catch(e){} }
+    }
+  };
+  tabs.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('button[data-ai]') : null;
+    if (b) apply(b.dataset.ai);
+  });
+  apply((state.settings || {}).aiHubView || 'port');
+}
+
 function bindAiPanels(){
   if (window.__aiPanelsBound) return;
   window.__aiPanelsBound = true;
@@ -7130,6 +7133,8 @@ function bindAiPanels(){
   try { refreshAiCfgDesc(); } catch(e){}
   /* v68.42.1.006：设置页内联 Key 表单（输入框 + 保存并测试）初始化 */
   try { initAiInline(); } catch(e){}
+  /* v68.42.1.011：三个 AI 面板收敛为单一面板（tab 切换），须先于各 init 绑定 */
+  try { initAiHub(); } catch(e){}
   /* N3：收盘复盘日记（生成 + 存档 + 翻历史） */
   try { initAiReview(); } catch(e){}
   /* 方向一：带记忆的持仓回顾 */
@@ -11593,7 +11598,6 @@ function clearCloudPending(){ cloud.state.pending = 0; cloud.state.pendingSince 
    「设备打开页面即自动覆盖云端」的根因。用户明确要求全部手动，定时器已取消
    （setupCloudDailySync 为 no-op），以下辅助函数仅保留定义兼容引用。 */
 function dailySyncDate(){ try { return localStorage.getItem(K('cloudDailyOn')) || ''; } catch(e){ return ''; } }
-function setDailySyncDate(v){ try { localStorage.setItem(K('cloudDailyOn'), v); } catch(e){} }
 async function cloudDailySync(reason){
   /* 1BK_V68.14.0 ⑤（全手动云同步）：每日定时自动上传已彻底取消。
      用户明确要求——云同步全部手动：本机修改后手动「本机覆盖云端」上传，
