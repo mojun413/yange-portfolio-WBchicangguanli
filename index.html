@@ -470,15 +470,8 @@ tr.row-warn td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
 .an-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11px;color:var(--muted)}
 /* 持仓市值 Top10 样式已随面板移除 */
 
-/* 1BK_V68.14.0 ⑩：月度资金流水热力图 */
-.monthly-flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
-.mf-cell{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.mf-m{font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600}
-.mf-bars{display:flex;flex-direction:column;gap:3px;height:34px;justify-content:flex-end}
-.mf-bar{height:6px;border-radius:3px;min-width:2px}
 .mf-bar.buy{background:var(--up)}
 .mf-bar.sell{background:var(--down)}
-.mf-net{font-size:11.5px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
 .mf-net.up{color:var(--up)} .mf-net.down{color:var(--down)}
 /* 1BK_V68.13.1.012 ②：每日收盘小结面板 */
 .daily-summary{display:flex;flex-direction:column;gap:6px}
@@ -1233,7 +1226,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.014<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.015<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1702,7 +1695,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.014 · 2026-12-08 15:11 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.015 · 2026-12-08 15:32 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1788,8 +1781,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.42.1.014';
-const APP_BUILD   = '2026-12-08 15:11';
+const APP_VERSION = '1BK_V68.42.1.015';
+const APP_BUILD   = '2026-12-08 15:32';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -2000,6 +1993,304 @@ function csvCell(v){ const s = String(v == null ? '' : v); return /[",\r\n]/.tes
 
 function n2(v){ return (!isFinite(v) || v === null) ? '—' : (v<0?'-':'') + Math.abs(v).toFixed(3).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function money(v){ return (!isFinite(v) || v === null) ? '—' : CONFIG.currency + n2(v); }
+
+/* 每日盈亏日历热力图（v68.42.1.015）
+   数据源 = state.snapshots（每天 15:05 自动记录 floatPnl）；相邻快照间隔 > 4 天则跳过，避免把多天累计当成单日 */
+function pnlCalendarData(){
+  const rows = snapshotRows().filter(r => isFinite(r.floatPnl));
+  const out = [];
+  for (let i = 1; i < rows.length; i++){
+    const prev = rows[i - 1], cur = rows[i];
+    const gap = (new Date(cur.d) - new Date(prev.d)) / 86400000;
+    if (!isFinite(gap) || gap <= 0 || gap > 4) continue;
+    out.push([cur.d, +(cur.floatPnl - prev.floatPnl).toFixed(2)]);
+  }
+  return out;
+}
+function renderPnlCalendar(){
+  const host = document.getElementById('pnlCalendarHost');
+  if (!host) return;
+  const data = pnlCalendarData();
+  if (data.length < 3){
+    host.innerHTML = '<div class="empty">快照天数不足（当前 ' + data.length + ' 天可比对）——每天 15:05 收盘后自动记一笔，累积几天后这里会显示日历热力图。<br>也可以在设置页用「本机覆盖云端」触发一次快照留存。</div>';
+    return;
+  }
+  if (!ecReady() || !host.clientWidth){
+    const sum = data.reduce((a, b) => a + b[1], 0);
+    const tail = data.slice(-12).reverse().map(d =>
+      '<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid var(--line-2)">' +
+      '<span>' + esc(d[0]) + '</span><span style="color:' + (d[1] >= 0 ? '#e5484d' : '#15a34a') + ';font-variant-numeric:tabular-nums">' +
+      (d[1] >= 0 ? '+' : '') + money(d[1]) + '</span></div>').join('');
+    host.innerHTML = '<div style="font-size:12px;color:var(--muted);margin-bottom:6px">最近 12 个可比对交易日（累计 ' + money(sum) + '）</div>' + tail;
+    return;
+  }
+  const th = ecTheme();
+  const dates = data.map(d => d[0]).sort();
+  const maxAbs = Math.max.apply(null, data.map(d => Math.abs(d[1])).concat([1]));
+  host.innerHTML = '<div id="pnlCalEc" style="width:100%;height:236px"></div>';
+  const ok = ecRender('pnlCalEc', {
+    backgroundColor: 'transparent',
+    animationDuration: 420,
+    tooltip: {
+      backgroundColor: th.panel, borderColor: th.line, borderWidth: 1,
+      textStyle: { color: th.text, fontSize: 12 },
+      formatter: pm => {
+        const v = pm.data && pm.data[1];
+        if (v == null) return esc(String((pm.data && pm.data[0]) || '')) + '<br/>无快照';
+        return esc(String(pm.data[0])) + '<br/>当日浮动变化 <b>' + (v >= 0 ? '+' : '') + money(v) + '</b>';
+      }
+    },
+    visualMap: {
+      min: -maxAbs, max: maxAbs, calculable: false, orient: 'horizontal',
+      left: 'center', bottom: 0, itemWidth: 10, itemHeight: 70,
+      inRange: { color: ['#15a34a', '#8ed0aa', '#f4f6f8', '#f0a8a2', '#e5484d'] },
+      textStyle: { fontSize: 10, color: th.muted },
+      formatter: v => (v >= 0 ? '+' : '') + (Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + '万' : Math.round(v))
+    },
+    calendar: {
+      top: 6, left: 38, right: 12, bottom: 42,
+      range: [dates[0], dates[dates.length - 1]],
+      cellSize: ['auto', 13],
+      splitLine: { show: false },
+      itemStyle: { borderColor: th.line, borderWidth: 0.5 },
+      yearLabel: { show: false },
+      dayLabel: { fontSize: 9, color: th.muted, firstDay: 1, nameMap: ['日', '一', '二', '三', '四', '五', '六'] },
+      monthLabel: { fontSize: 10, color: th.muted },
+      orient: 'horizontal'
+    },
+    series: [{ type: 'heatmap', coordinateSystem: 'calendar', data: data, itemStyle: { borderRadius: 2 } }]
+  });
+  if (!ok){
+    const sum = data.reduce((a, b) => a + b[1], 0);
+    host.innerHTML = '<div class="empty">图表渲染失败（累计变化 ' + money(sum) + '，共 ' + data.length + ' 天）</div>';
+  }
+}
+
+/* 资产曲线（v68.42.1.015）：ECharts 折线 + 缩放 + 逐日 tooltip；库不可用回退 equityCurveSVG */
+function renderEquityChart(rows, bench){
+  const host = document.getElementById('equityChartHost');
+  if (!host) return;
+  if (!rows || !rows.length){ host.innerHTML = ''; return; }
+  bench = bench || [];
+  if (!ecReady() || !host.clientWidth){
+    host.innerHTML = equityCurveSVG(rows, bench);
+    return;
+  }
+  const th = ecTheme();
+  const withBench = bench.length > 0;
+  const dates = rows.map(r => r.d);
+  const series = [];
+  if (withBench){
+    const m0 = rows[0].mv || 1;
+    const n0 = (isFinite(rows[0].net) && rows[0].net) ? rows[0].net : 1;
+    series.push({ name: '持仓净值(归一)', type: 'line', smooth: true, showSymbol: false,
+      data: rows.map(r => +(r.mv / m0 * 100).toFixed(3)),
+      lineStyle: { width: 2, color: '#2563eb' }, itemStyle: { color: '#2563eb' } });
+    series.push({ name: '净投入(归一)', type: 'line', smooth: true, showSymbol: false,
+      data: rows.map(r => +((isFinite(r.net) ? r.net : 0) / n0 * 100).toFixed(3)),
+      lineStyle: { width: 1.5, type: 'dashed', color: '#9ca3af' }, itemStyle: { color: '#9ca3af' } });
+    bench.forEach(b => {
+      const first = b.pts.find(v => isFinite(v) && v > 0) || 1;
+      series.push({ name: b.label, type: 'line', smooth: true, showSymbol: false,
+        data: b.pts.map(v => (isFinite(v) && v > 0) ? +(v / first * 100).toFixed(3) : null),
+        lineStyle: { width: 1.5, color: b.color }, itemStyle: { color: b.color } });
+    });
+  } else {
+    series.push({ name: '持仓市值', type: 'line', smooth: true, showSymbol: false,
+      data: rows.map(r => +Number(r.mv).toFixed(2)),
+      areaStyle: { opacity: 0.10 },
+      lineStyle: { width: 2, color: '#2563eb' }, itemStyle: { color: '#2563eb' } });
+    series.push({ name: '累计净投入', type: 'line', smooth: true, showSymbol: false,
+      data: rows.map(r => isFinite(r.net) ? +Number(r.net).toFixed(2) : null),
+      lineStyle: { width: 1.5, type: 'dashed', color: '#9ca3af' }, itemStyle: { color: '#9ca3af' } });
+  }
+  const yFmt = withBench ? (v => v.toFixed(0) + '%')
+    : (v => Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + '万' : String(Math.round(v)));
+  ecRender('equityChartHost', {
+    backgroundColor: 'transparent',
+    animationDuration: 520,
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: th.panel, borderColor: th.line, borderWidth: 1,
+      textStyle: { color: th.text, fontSize: 12 },
+      axisPointer: { type: 'line', lineStyle: { color: th.line } },
+      formatter: ps => {
+        const i = ps[0].dataIndex, r = rows[i] || {};
+        let out = '<b>' + esc(String(dates[i] || '')) + '</b><br/>市值 ' + money(r.mv) +
+          '<br/>净投入 ' + money(r.net) + '<br/>浮动 ' + money(r.floatPnl);
+        if (withBench) out += '<br/><span style="opacity:.7">（叠加基准时为归一口径 %）</span>';
+        return out;
+      }
+    },
+    legend: { top: 0, right: 0, itemWidth: 12, itemHeight: 8, itemGap: 10,
+      textStyle: { fontSize: 11, color: th.muted } },
+    grid: { left: 6, right: 12, top: 30, bottom: rows.length > 30 ? 46 : 26, containLabel: true },
+    xAxis: { type: 'category', data: dates, boundaryGap: false,
+      axisLine: { lineStyle: { color: th.line } }, axisTick: { show: false },
+      axisLabel: { fontSize: 10, color: th.muted, formatter: v => String(v).slice(5) } },
+    yAxis: { type: 'value', scale: !withBench,
+      splitLine: { lineStyle: { color: th.line, type: 'dashed' } },
+      axisLabel: { fontSize: 10, color: th.muted, formatter: yFmt } },
+    dataZoom: rows.length > 30
+      ? [{ type: 'inside' }, { type: 'slider', height: 16, bottom: 6, borderColor: th.line,
+           fillerColor: 'rgba(37,99,235,.12)', handleSize: '80%',
+           textStyle: { fontSize: 10, color: th.muted } }]
+      : [],
+    series: series
+  });
+}
+
+/* 行业分布饼图（v68.42.1.015）：ECharts 版；库不可用回退 pieSVG */
+function renderIndustryPie(segs){
+  const host = document.getElementById('industryPieHost');
+  if (!host) return;
+  if (!segs || !segs.length){
+    host.innerHTML = '<div class="empty">暂无行业数据（给持仓设置行业后生效）</div>';
+    return;
+  }
+  if (!ecReady() || !host.clientWidth){ host.innerHTML = pieSVG(segs); return; }
+  const th = ecTheme();
+  host.innerHTML = '<div id="industryPieEc" style="width:100%;height:212px"></div>';
+  const ok = ecRender('industryPieEc', {
+    backgroundColor: 'transparent',
+    animationDuration: 460,
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: th.panel, borderColor: th.line, borderWidth: 1,
+      textStyle: { color: th.text, fontSize: 12 },
+      formatter: p => esc(p.name) + '<br/>' + money(p.value) + '　<b>' + p.percent + '%</b>'
+    },
+    legend: { type: 'scroll', orient: 'vertical', right: 0, top: 'center',
+      itemWidth: 10, itemHeight: 8, itemGap: 7,
+      textStyle: { fontSize: 11, color: th.muted } },
+    series: [{
+      type: 'pie', radius: ['44%', '74%'], center: ['34%', '50%'],
+      label: { show: false }, labelLine: { show: false },
+      itemStyle: { borderColor: th.panel, borderWidth: 1.5 },
+      emphasis: { scale: true, scaleSize: 5 },
+      data: segs.map((sg, i) => ({ name: sg.label, value: +Number(sg.value).toFixed(2),
+        itemStyle: { color: POS_PALETTE[i % POS_PALETTE.length] } }))
+    }]
+  });
+  if (!ok) host.innerHTML = pieSVG(segs);
+}
+
+/* K 线（v68.42.1.015）：ECharts 专业 K 线 —— 主图 + 成交量 + MACD 三联动；
+   缩放由 dataZoom 接管（滚轮/拖拽/滑块），外部放大缩小按钮通过回写 view 驱动；库不可用回退 klineSVG */
+function renderKlineChart(holder, all, name, period, view, onZoom){
+  if (!ecReady() || !holder || !all || !all.length) return false;
+  if (!holder.clientWidth || !holder.clientHeight) return false;
+  holder.innerHTML = '<div id="klEcHost" style="width:100%;height:100%;min-height:420px"></div>';
+  const th = ecTheme();
+  const closes = all.map(r => r.close);
+  const ema = (arr, k) => { const out = []; let v = arr[0]; arr.forEach((x, i) => { v = i ? v + (x - v) * 2 / (k + 1) : x; out.push(v); }); return out; };
+  const maOf = k => all.map((_, i) => {
+    if (i < k - 1) return null;
+    let sum = 0; for (let j = i - k + 1; j <= i; j++) sum += all[j].close;
+    return +(sum / k).toFixed(3);
+  });
+  const e12 = ema(closes, 12), e26 = ema(closes, 26);
+  const dif = closes.map((_, i) => +(e12[i] - e26[i]).toFixed(3));
+  const dea = ema(dif, 9).map(v => +v.toFixed(3));
+  const macdBar = dif.map((d, i) => +((d - dea[i]) * 2).toFixed(3));
+  const vols = all.map(r => r.vol || 0);
+  const total = all.length;
+  const startPct = total > 1 ? Math.max(0, Math.min(100, view.start / total * 100)) : 0;
+  const endPct = total > 1 ? Math.max(0, Math.min(100, view.end / total * 100)) : 100;
+  const maCols = { 5: '#607d8b', 10: '#f59e0b', 20: '#8b5cf6', 60: '#10b981' };
+  const UP = '#e5484d', DOWN = '#15a34a';
+
+  const ok = ecRender('klEcHost', {
+    backgroundColor: 'transparent',
+    animation: false,
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'cross', crossStyle: { color: th.muted } },
+      backgroundColor: th.panel, borderColor: th.line, borderWidth: 1,
+      textStyle: { color: th.text, fontSize: 11 },
+      formatter: ps => {
+        const i = ps[0].dataIndex, r = all[i];
+        if (!r) return '';
+        const pct = r.open ? ((r.close - r.open) / r.open * 100) : 0;
+        return '<b>' + esc(String(r.date || '')) + '</b><br/>' +
+          '开 ' + Number(r.open).toFixed(3) + '　高 ' + Number(r.high).toFixed(3) + '<br/>' +
+          '低 ' + Number(r.low).toFixed(3) + '　收 <b>' + Number(r.close).toFixed(3) + '</b><br/>' +
+          '涨跌 ' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%　量 ' + fmtVol(r.vol);
+      }
+    },
+    axisPointer: { link: [{ xAxisIndex: 'all' }] },
+    legend: { top: 0, left: 4, itemWidth: 12, itemHeight: 8, itemGap: 10,
+      data: ['MA5', 'MA10', 'MA20', 'MA60'], textStyle: { fontSize: 10, color: th.muted } },
+    grid: [
+      { left: 52, right: 14, top: 24, height: '44%' },
+      { left: 52, right: 14, top: '58%', height: '13%' },
+      { left: 52, right: 14, top: '76%', height: '14%' }
+    ],
+    xAxis: [
+      { type: 'category', data: all.map(r => r.date), gridIndex: 0, boundaryGap: true,
+        axisLine: { lineStyle: { color: th.line } }, axisTick: { show: false },
+        axisLabel: { show: false }, splitLine: { show: false } },
+      { type: 'category', data: all.map(r => r.date), gridIndex: 1, boundaryGap: true,
+        axisLine: { lineStyle: { color: th.line } }, axisTick: { show: false },
+        axisLabel: { show: false }, splitLine: { show: false } },
+      { type: 'category', data: all.map(r => r.date), gridIndex: 2, boundaryGap: true,
+        axisLine: { lineStyle: { color: th.line } }, axisTick: { show: false },
+        axisLabel: { fontSize: 10, color: th.muted, formatter: v => String(v).slice(5) },
+        splitLine: { show: false } }
+    ],
+    yAxis: [
+      { scale: true, gridIndex: 0, splitLine: { lineStyle: { color: th.line, type: 'dashed' } },
+        axisLabel: { fontSize: 10, color: th.muted, formatter: v => Number(v).toFixed(2) } },
+      { gridIndex: 1, splitNumber: 2, axisLabel: { fontSize: 9, color: th.muted, formatter: v => fmtVol(v) },
+        splitLine: { show: false }, axisLine: { show: false }, axisTick: { show: false } },
+      { gridIndex: 2, splitNumber: 2, axisLabel: { show: false },
+        splitLine: { show: false }, axisLine: { show: false }, axisTick: { show: false } }
+    ],
+    dataZoom: [
+      { type: 'inside', xAxisIndex: [0, 1, 2], start: startPct, end: endPct, minValueSpan: 10 },
+      { type: 'slider', xAxisIndex: [0, 1, 2], start: startPct, end: endPct,
+        bottom: 2, height: 15, borderColor: th.line, fillerColor: 'rgba(37,99,235,.12)',
+        handleSize: '90%', textStyle: { fontSize: 9, color: th.muted }, showDetail: false }
+    ],
+    series: [
+      { name: 'K线', type: 'candlestick', xAxisIndex: 0, yAxisIndex: 0,
+        data: all.map(r => [r.open, r.close, r.low, r.high]),
+        itemStyle: { color: UP, color0: DOWN, borderColor: UP, borderColor0: DOWN } },
+      { name: 'MA5', type: 'line', xAxisIndex: 0, yAxisIndex: 0, data: maOf(5), smooth: true,
+        showSymbol: false, lineStyle: { width: 1, color: maCols[5] }, itemStyle: { color: maCols[5] } },
+      { name: 'MA10', type: 'line', xAxisIndex: 0, yAxisIndex: 0, data: maOf(10), smooth: true,
+        showSymbol: false, lineStyle: { width: 1, color: maCols[10] }, itemStyle: { color: maCols[10] } },
+      { name: 'MA20', type: 'line', xAxisIndex: 0, yAxisIndex: 0, data: maOf(20), smooth: true,
+        showSymbol: false, lineStyle: { width: 1, color: maCols[20] }, itemStyle: { color: maCols[20] } },
+      { name: 'MA60', type: 'line', xAxisIndex: 0, yAxisIndex: 0, data: maOf(60), smooth: true,
+        showSymbol: false, lineStyle: { width: 1, color: maCols[60] }, itemStyle: { color: maCols[60] } },
+      { name: '成交量', type: 'bar', xAxisIndex: 1, yAxisIndex: 1,
+        data: all.map((r, i) => ({ value: vols[i], itemStyle: { color: r.close >= r.open ? UP : DOWN } })) },
+      { name: 'DIF', type: 'line', xAxisIndex: 2, yAxisIndex: 2, data: dif, showSymbol: false,
+        lineStyle: { width: 1, color: '#e5484d' }, itemStyle: { color: '#e5484d' } },
+      { name: 'DEA', type: 'line', xAxisIndex: 2, yAxisIndex: 2, data: dea, showSymbol: false,
+        lineStyle: { width: 1, color: '#f59e0b' }, itemStyle: { color: '#f59e0b' } },
+      { name: 'MACD', type: 'bar', xAxisIndex: 2, yAxisIndex: 2,
+        data: macdBar.map(v => ({ value: v, itemStyle: { color: v >= 0 ? UP : DOWN } })) }
+    ]
+  });
+  if (!ok) return false;
+  try {
+    const inst = _ecInst['klEcHost'];
+    if (inst && typeof onZoom === 'function'){
+      inst.off('datazoom');
+      inst.on('datazoom', () => {
+        try {
+          const dz = (inst.getOption().dataZoom || [])[0] || {};
+          if (typeof dz.start === 'number' && total > 1){
+            onZoom(Math.round(dz.start / 100 * total), Math.round(dz.end / 100 * total));
+          }
+        } catch(e){}
+      });
+    }
+  } catch(e){}
+  return true;
+}
 
 function renderStatsChart(){
   const host = document.getElementById('statsMonthChart');
@@ -3936,8 +4227,10 @@ async function loadBenchmarks(rows){
     const pts = rows.map(r => { let v = null; for (const d of ds){ if (d <= r.d) v = map[d]; else break; } return v; });
     bench.push({ label: k.label, color: k.color, pts });
   }
-  const chartEl = document.querySelector('#analysisBody .an-chart');
-  if (chartEl && bench.length) chartEl.innerHTML = equityCurveSVG(rows, bench);
+  const chartEl = document.getElementById('equityChartHost');
+  if (chartEl && bench.length){
+    try { renderEquityChart(rows, bench); } catch(e){ chartEl.innerHTML = equityCurveSVG(rows, bench); }
+  }
 }
 function benchCacheGet(sym){ try { return JSON.parse(localStorage.getItem('pm_bench_' + sym)); } catch (e) { return null; } }
 function benchCacheSet(sym, closes){ try { localStorage.setItem('pm_bench_' + sym, JSON.stringify({ sym, at: Date.now(), closes })); } catch (e) {} }
@@ -3960,45 +4253,6 @@ function pieSVG(segs){
 }
 
 /* 持仓市值 Top10 面板已按用户要求移除（分析中心） */
-
-/* 1BK_V68.14.0 ⑩：月度资金流水热力图（按交易流水 side 聚合买入/卖出/分红，近 12 个月） */
-function monthlyFlowHTML(){
-  const month = new Map();   // 'YYYY-MM' -> { buy, sell, div }
-  const push = (k, type, v) => {
-    if (!month.has(k)) month.set(k, { buy: 0, sell: 0, div: 0 });
-    const m = month.get(k);
-    if (type === 'buy') m.buy += v; else if (type === 'sell') m.sell += v; else m.div += v;
-  };
-  state.holdings.forEach(h => (h.txs || []).forEach(t => {
-    if (t.kind === 'withdraw') return;                  // 撤单不计入资金流
-    const d = String(t.date || ''); if (!/^\d{4}-\d{2}/.test(d)) return;
-    const k = d.slice(0, 7);
-    /* 分红用 amount；其余（含配股/买卖）用 price×shares 口径 */
-    const v = t.dividend ? Math.abs(Number(t.amount) || 0) : Math.abs((Number(t.price) || 0) * (Number(t.shares) || 0));
-    push(k, (t.side === 'buy' || t.kind === 'rights') ? 'buy' : 'sell', v);
-  }));
-  (state.dailyOps || []).forEach(o => {
-    const d = String(o.date || ''); if (!/^\d{4}-\d{2}/.test(d)) return;
-    if (o.type === 'dividend' || /分红|股息/.test(String(o.desc || o.note || ''))) push(d.slice(0, 7), 'div', Math.abs(Number(o.amount) || 0));
-  });
-  if (!month.size) return '<div class="empty">暂无交易流水——建仓/做T后这里会按月展示资金流入流出</div>';
-  const keys = [...month.keys()].sort().slice(-12);
-  const max = Math.max(1, ...keys.map(k => Math.max(month.get(k).buy, month.get(k).sell)));
-  const cells = keys.map(k => {
-    const m = month.get(k);
-    const buyW = m.buy > 0 ? Math.max(4, m.buy / max * 100) : 0;
-    const sellW = m.sell > 0 ? Math.max(4, m.sell / max * 100) : 0;
-    const net = m.buy - m.sell;
-    return '<div class="mf-cell" title="' + k + '：买入 ' + money(m.buy) + ' · 卖出 ' + money(m.sell) + (m.div ? ' · 分红 ' + money(m.div) : '') + '">' +
-      '<div class="mf-m">' + k.slice(2) + '</div>' +
-      '<div class="mf-bars">' +
-        '<div class="mf-bar buy" style="width:' + buyW.toFixed(3) + '%"></div>' +
-        '<div class="mf-bar sell" style="width:' + sellW.toFixed(3) + '%"></div>' +
-      '</div>' +
-      '<div class="mf-net ' + (net >= 0 ? 'up' : 'down') + '">' + (net >= 0 ? '+' : '-') + money(Math.abs(net)) + '</div></div>';
-  }).join('');
-  return '<div class="monthly-flow">' + cells + '</div>';
-}
 
 /* ===== 每日收盘小结面板（1BK_V68.13.1.012 ②）：最近交易日持仓涨跌 + 近3日变动 + 明日关注 ===== */
 function dailyCloseSummaryHTML(){
@@ -4054,11 +4308,9 @@ function renderAnalysis(){
   const range = state.settings.analysisRange || 'all';
   const bench = state.settings.benchmark || '';
   let view = rows; if (range === '30') view = rows.slice(-30); else if (range === '90') view = rows.slice(-90);
-  const curve = equityCurveSVG(view);
-
-  /* 1) 资产曲线 */
-  let curveHTML = curve
-    ? '<div class="an-chart">' + curve + '</div>'
+  /* 1) 资产曲线（v68.42.1.015：ECharts 优先，库不可用回退 equityCurveSVG 手写图） */
+  let curveHTML = rows.length
+    ? '<div class="an-chart" id="equityChartHost" style="height:268px"></div>'
     : '<div class="empty">暂无历史快照——每天 15:05 收盘后会自动记录一次，曲线将随天数累积。<br>你现在看到的「今日」已在打开页面时记录。</div>';
   if (rows.length){
     const first = rows[0], last = rows[rows.length - 1];
@@ -4075,7 +4327,7 @@ function renderAnalysis(){
     '<tr><td class="l"><span class="dot" style="background:' + POS_PALETTE[i % POS_PALETTE.length] + '"></span>' + esc(s.label) + '</td>' +
     '<td class="mono">' + money(s.value) + '</td><td class="mono">' + s.pct.toFixed(3) + '%</td>' +
     '<td class="mono"><div class="bar-in" style="width:' + Math.min(100, s.pct).toFixed(3) + '%"></div></td></tr>').join('');
-  const industryHTML = '<div class="an-cols"><div class="an-pie">' + pieSVG(ind.segs) + '</div>' +
+  const industryHTML = '<div class="an-cols"><div class="an-pie" id="industryPieHost" style="min-height:212px">' + pieSVG(ind.segs) + '</div>' +
     '<div class="an-table"><table class="tbl"><thead><tr><th class="l">行业</th><th>市值</th><th>占比</th><th></th></tr></thead><tbody>' +
     (indTable || '<tr><td colspan="4" class="dim">—</td></tr>') + '</tbody></table></div></div>' + sectorWarn;
 
@@ -4178,14 +4430,18 @@ function renderAnalysis(){
     '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>每日收盘小结</div>' +
     '<div class="panel-sub">最近交易日持仓变动 + 明日关注（跌>3% 可观察 · 涨>5% 可高抛）</div></div>' +
     '<div class="panel-body">' + dailyCloseSummaryHTML() + '</div></div>' +
-    '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>月度资金流水</div>' +
-    '<div class="panel-sub">近 12 个月买入/卖出/分红（红=买入 · 绿=卖出 · 净值=买入−卖出）</div></div>' +
-    '<div class="panel-body">' + monthlyFlowHTML() + '</div></div>' +
+    '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>每日盈亏日历</div>' +
+    '<div class="panel-sub">近 12 个月 · 色块深浅 = 当日浮动盈亏变化（红=赚 · 绿=亏）· 数据来自每天 15:05 自动快照</div></div>' +
+    '<div class="panel-body"><div id="pnlCalendarHost" style="min-height:180px"></div></div></div>' +
     '<div class="panel"><div class="panel-head"><div class="panel-title"><span class="bar"></span>预警与纪律</div>' +
     '<div class="panel-sub">祖训规则引擎自动盯盘 · 交易时段破线自动通知 · 单标的 > ' + SINGLE_WARN_PCT + '% 预警 · 主力净流出/概念异动实时监测</div></div>' +
     '<div class="panel-body">' + alertHTML + '</div></div>';
   box.querySelectorAll('[data-an-range]').forEach(b => b.onclick = () => { state.settings.analysisRange = b.dataset.anRange; persist.settings(); renderAnalysis(); });
   box.querySelectorAll('[data-bench]').forEach(b => b.onclick = () => { state.settings.benchmark = b.dataset.bench; persist.settings(); renderAnalysis(); });
+  /* v68.42.1.015：三张分析图在 DOM 就位后初始化（ECharts 可用且可见时才升级） */
+  try { renderEquityChart(view, []); } catch(e){}
+  try { renderIndustryPie(ind.segs); } catch(e){}
+  try { renderPnlCalendar(); } catch(e){}
   loadBenchmarks(view);   /* 手动叠加基准：联网拉指数日K并归一化叠加（缓存1天） */
   const nb = box.querySelector('#btnEnableNotify');
   if (nb) nb.onclick = () => { try { if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') Notification.requestPermission().then(p => toast('浏览器通知' + (p === 'granted' ? '已开启' : '保持关闭'), 'info')); else toast('浏览器通知已开启或不支持', 'info'); } catch(e){ toast('通知开启失败：' + e.message, 'err'); } };
@@ -7481,21 +7737,33 @@ function showKlineDialog(name, sym){
   /* 渲染当前可见区间：切片后重新生成 SVG + 重绑交互 + 更新缩放指示 */
   function renderKline(){
     if (!holder || !baseRows.length) return;
+    /* v68.42.1.015：ECharts 优先（专业 K 线 + dataZoom 联动）；库不可用时走原手写 SVG */
+    if (ecReady() && holder.clientWidth > 0 && typeof renderKlineChart === 'function'){
+      const zoomed = renderKlineChart(holder, baseRows, name, periodNow, view, (s2, e2) => {
+        view.start = Math.max(0, Math.min(baseRows.length - 1, s2));
+        view.end = Math.max(view.start + 1, Math.min(baseRows.length, e2));
+        updateZoomLabel();
+      });
+      if (zoomed){ updateZoomLabel(); return; }
+    }
     const vis = baseRows.slice(view.start, view.end);
     holder.innerHTML = klineSVG(vis, name, periodNow);
     const svg = holder.firstElementChild;
     if (!svg) return;
     bindKlineCross(svg, vis);
     bindKlineZoom(svg);
+    updateZoomLabel();
+  }
+  function updateZoomLabel(){
     if (zoomOutBtn) zoomOutBtn.disabled = (view.end - view.start) >= baseRows.length;
     if (zoomInBtn) zoomInBtn.disabled = (view.end - view.start) <= MIN_VIEW;
-    if (zoomLbl){
-      if (view.start === 0 && view.end === baseRows.length){
-        zoomLbl.textContent = '全量 ' + baseRows.length + ' 根';
-      } else {
-        const d0 = String(baseRows[view.start].date).slice(5), d1 = String(baseRows[view.end - 1].date).slice(5);
-        zoomLbl.textContent = (view.end - view.start) + '/' + baseRows.length + '根 · ' + d0 + '~' + d1;
-      }
+    if (!zoomLbl) return;
+    if (view.start === 0 && view.end === baseRows.length){
+      zoomLbl.textContent = '全量 ' + baseRows.length + ' 根';
+    } else {
+      const d0 = String((baseRows[view.start] || {}).date || '').slice(5);
+      const d1 = String((baseRows[view.end - 1] || {}).date || '').slice(5);
+      zoomLbl.textContent = (view.end - view.start) + '/' + baseRows.length + '根 · ' + d0 + '~' + d1;
     }
   }
   /* 缩放/平移交互：滚轮以鼠标为锚点缩放；按住左键拖拽平移（document 级监听，重渲染不断拖） */
