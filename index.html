@@ -1251,7 +1251,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.008<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.009<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1694,7 +1694,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.008 · 2026-12-08 12:29 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.009 · 2026-12-08 12:32 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1714,11 +1714,11 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
               </div></div>
             <div class="setting-row" style="display:block">
               <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
-                <div style="flex:1;min-width:190px"><div class="t">财报 AI 解读（ModelScope / DeepSeek 双通道）</div><div class="d" id="aiCfgDesc">尚未配置 Key · 直接在下方粘贴 Key，再点「保存并测试」· Key 仅存本机浏览器（换域名需重填）</div></div>
-                <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn-sm" id="btnAiCfg" title="选通道与模型（高级项）">模型 / 通道</button><button class="btn-sm" id="btnAiTest" title="用已保存的 Key 测试连通性（主选通道没填 Key 时自动测另一侧）">测试连接</button></div>
+                <div style="flex:1;min-width:190px"><div class="t">财报 AI 解读（ModelScope / DeepSeek 双通道）</div><div class="d" id="aiCfgDesc">尚未配置 Key · 点右侧「Key 设置」展开填写 · Key 仅存本机浏览器（换域名需重填）</div></div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn-sm" id="btnAiInlineToggle" title="展开 / 收起 Key 与通道设置">Key 设置</button><button class="btn-sm" id="btnAiCfg" title="选通道与模型（高级项）">模型 / 通道</button><button class="btn-sm" id="btnAiTest" title="用已保存的 Key 测试连通性（主选通道没填 Key 时自动测另一侧）">测试连接</button></div>
               </div>
-              <!-- v68.42.1.006：Key 输入直接内联，打开设置页就能看见，不用先进弹窗找 -->
-              <div id="aiInlineBox" style="margin-top:10px;padding:10px 12px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px">
+              <!-- v68.42.1.009：默认折叠隐藏，点「Key 设置」才展开，避免平时占版面 -->
+              <div id="aiInlineBox" style="display:none;margin-top:10px;padding:10px 12px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px">
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
                   <span style="font-size:12px;color:var(--txt-2);min-width:66px">通道顺序</span>
                   <select id="aiProvInline" style="flex:0 0 240px;max-width:100%;padding:7px 9px"></select>
@@ -1782,8 +1782,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.42.1.008';
-const APP_BUILD   = '2026-12-08 12:29';
+const APP_VERSION = '1BK_V68.42.1.009';
+const APP_BUILD   = '2026-12-08 12:32';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -6252,7 +6252,7 @@ function refreshAiCfgDesc(){
   const ms = !!(c.keys && String(c.keys.modelscope || '').trim());
   const ds = !!(c.keys && String(c.keys.deepseek || '').trim());
   if (!ms && !ds){
-    el.textContent = '尚未配置 Key · 点「AI 设置」粘贴 Key，再按「保存并测试」· Key 仅存本机浏览器（换域名需重填）';
+    el.textContent = '尚未配置 Key · 点右侧「Key 设置」展开填写，再点「保存并测试」· Key 仅存本机浏览器（换域名需重填）';
     return;
   }
   const usable = aiAttemptOrder().length > 0;
@@ -6312,6 +6312,17 @@ function initAiInline(){
   if (kMs) kMs.value = cfg.keys.modelscope || '';
   if (kDs) kDs.value = cfg.keys.deepseek || '';
   syncAiInlineState();
+  /* v68.42.1.009：默认折叠，「Key 设置」按钮切换展开 / 收起（不占版面） */
+  const tg = document.getElementById('btnAiInlineToggle');
+  if (tg) tg.onclick = () => {
+    const open = box.style.display === 'none';
+    box.style.display = open ? 'block' : 'none';
+    tg.textContent = open ? '收起设置' : 'Key 设置';
+    if (open){
+      const f = document.getElementById('aiKeyMsInline');
+      if (f) try { f.focus(); } catch(e){}
+    }
+  };
   if (!btn) return;
   btn.onclick = async () => {
     const out = document.getElementById('aiInlineOut');
