@@ -1251,7 +1251,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.007<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.008<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1476,6 +1476,19 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="fa-body" id="aiPortBody"><div class="fa-empty">尚未生成 · 数据全取自本机记账与已抓行情，AI 不新增任何数字</div></div>
           </div>
         </div>
+
+        <!-- N3 收盘复盘日记：当天成交 + 盈亏 + 纪律对照，生成后按日期存档可翻看 -->
+        <div class="panel" id="aiReviewPanel">
+          <div class="panel-head">
+            <div class="panel-title">📔 收盘复盘日记<span class="panel-sub">当天真实成交 + 当日盈亏 + 心法对照 · 生成后存档，可翻历史</span></div>
+            <div class="spacer"></div>
+            <select id="aiReviewSel" style="max-width:168px;padding:6px 8px"></select>
+            <button class="btn-sm btn-primary" id="btnAiReview">生成今日复盘</button>
+          </div>
+          <div class="fin-ai">
+            <div class="fa-body" id="aiReviewBody"><div class="fa-empty">点「生成今日复盘」，把今天的真实成交与盈亏写成一篇存档；之后可在右侧下拉翻看历史</div></div>
+          </div>
+        </div>
       </section>
 
       <!-- ========== 页：仓位管理 ========== -->
@@ -1681,7 +1694,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.007 · 2026-12-08 12:16 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.008 · 2026-12-08 12:29 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1769,8 +1782,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.42.1.007';
-const APP_BUILD   = '2026-12-08 12:16';
+const APP_VERSION = '1BK_V68.42.1.008';
+const APP_BUILD   = '2026-12-08 12:29';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -5907,7 +5920,7 @@ function renderFinanceHTML(d){
   h += '<div class="fin-sec">🤖 AI 深度解读<span class="fs-cnt">基于上方真实数据 · L1 解读 + L2 推断 · 需配置 DeepSeek Key</span></div>' +
     '<div class="fin-ai"><div class="fa-head"><span class="fa-note">AI 只解读上方真实数字，不新增任何数据；结论仅供参考，非投资建议。</span>' +
     '<button class="btn-sm btn-primary" id="btnFinAI">生成 AI 解读</button></div>' +
-    '<div class="fa-body" id="finAiBody"><div class="fa-empty">点「生成 AI 解读」调用 DeepSeek，把上方真实财报数据打包分析（优势 / 隐患 / 估值 / 结论）</div></div></div>';
+    '<div class="fa-body" id="finAiBody"><div class="fa-empty">点「生成 AI 解读」，把上方真实财报数据 + 近 5 年年报趋势一起分析（变化趋势 / 优势 / 隐患 / 估值 / 结论）</div></div></div>';
   return h;
 }
 /* ============ 综合打分（v68.27）：五维 0~100 分 + ABCD 等级 ============
@@ -6424,6 +6437,30 @@ function openAIConfig(){
   };
 }
 
+/* N1（v68.42.1.008）：把年报序列压成趋势文本，让 AI 能判断「在变好还是变坏」而不只看单点。
+   d.annual 由 fetchFinanceData 过滤后最多 5 期年报，本身【由新到旧】，此处不改顺序、只在文案里注明。 */
+function finTrendRows(d){
+  const annual = ((d && d.annual) || []).filter(r => r && r.REPORT_DATE_NAME);
+  if (annual.length < 2){
+    return ['可用年报少于 2 期（实际 ' + annual.length + ' 期），无法判断趋势，此项按「数据缺失」处理'];
+  }
+  const rows = annual.slice(0, 5);
+  const f2 = v => (v != null && isFinite(v)) ? Number(v).toFixed(2) : '数据缺失';
+  const money = v => (v != null && isFinite(v))
+    ? (Math.abs(v) >= 1e8 ? (v / 1e8).toFixed(2) + '亿' : Math.round(v) + '元') : '数据缺失';
+  const pct = v => (v != null && isFinite(v)) ? Number(v).toFixed(2) + '%' : '数据缺失';
+  const seq = (label, key, fmt) => label + ' ' + rows.map(r => fmt(r[key])).join(' → ');
+  return [
+    '期间覆盖：' + rows.map(r => String(r.REPORT_DATE_NAME).replace('年报', '')).join(' → ') + '（左新右旧）',
+    seq('归母净利', 'PARENTNETPROFIT', money),
+    seq('营收同比', 'TOTALOPERATEREVETZ', pct),
+    seq('加权ROE', 'ROEJQ', pct),
+    seq('毛利率', 'XSMLL', pct),
+    seq('资产负债率', 'ZCFZL', pct),
+    seq('经营现金流', 'NETCASH_OPERATE_PK', money),
+    seq('净现比', 'NCO_NETPROFIT', pct)
+  ];
+}
 /* 把财报真实数据打包成结构化 prompt（不新增数字，只整理已有字段） */
 function buildAIPrompt(d){
   const F = v => v != null && isFinite(v);
@@ -6446,6 +6483,7 @@ function buildAIPrompt(d){
     '【估值】PE(TTM) ' + n2(d.pe) + '，历史分位 ' + n2(d.pePct) + '%（近 ' + (d.histN||0) + ' 交易日）；PB ' + n2(d.pb) + '，历史分位 ' + n2(d.pbPct) + '%；历史平均PE ' + n2(d.histAvgPe),
     '【股价位置】52周位置 ' + (d.wk && F(d.wk.pos) ? n2(d.wk.pos)+'%' : '数据缺失'),
     '【避雷体检】雷区 ' + risk.bad + ' 项 / 警示 ' + risk.warn + ' 项 / 通过 ' + risk.ok + ' 项',
+    '【近 5 年年报趋势（由新到旧）】\n' + finTrendRows(d).map(x => '  ' + x).join('\n'),
     '【近期公告】' + ((d.anns||[]).slice(0,5).map(a => a.date + ' ' + a.title).join('；') || '无公告数据')
   ];
   const sys = '你是严谨的财报分析助手。用户会提供一家A股公司的真实财报数据（来自东方财富F10等公开接口）。\n' +
@@ -6453,14 +6491,15 @@ function buildAIPrompt(d){
     '1. 只能使用用户消息里提供的数据，严禁新增任何数字、比例、外部事件或推测性事实。\n' +
     '2. 某项数据标注「数据缺失」时，必须说「该项数据缺失，无法判断」，不得编造。\n' +
     '3. 区分「数据事实」和「分析判断」：判断必须紧跟其依据数字。\n' +
-    '4. 输出四段，每段用【标题】开头，段内用简短要点（每条一行，以 - 开头）：\n' +
+    '4. 输出五段，每段用【标题】开头，段内用简短要点（每条一行，以 - 开头）：\n' +
     '【优势】依据哪些真实数据，说明强在哪\n' +
     '【隐患】依据哪些真实数据，说明风险在哪\n' +
+    '【变化趋势】只用「近 5 年年报趋势」那几行序列，说明这几年是在变好还是变坏：至少点名 1 项改善、1 项恶化，每项必须写成「项目 旧值 → 新值」，并说明是连续几期还是单期波动；若确实找不到恶化项就明说「未发现明显恶化项」，不得凑数\n' +
     '【估值】结合PE/PB历史分位与股价位置，说明当前估值状态\n' +
     '【一句话结论】不超过40字的综合判断\n' +
     '5. 结尾加一句「以上仅为基于所提供真实数据的文字解读，不构成投资建议」。\n' +
-    '6. 使用简体中文，语气客观克制，不夸大。';
-  return { sys, user: '以下为真实财报数据，请按规则输出四段解读：\n' + rows.join('\n') };
+    '6. 使用简体中文，语气客观克制，不夸大；趋势序列是「由新到旧」，读的时候不要颠倒。';
+  return { sys, user: '以下为真实财报数据，请按规则输出五段解读：\n' + rows.join('\n') };
 }
 /* 调用 AI（v68.42：ModelScope 主力 / DeepSeek 备用，均 OpenAI 兼容 /chat/completions，浏览器直连）
    provider 可传 'modelscope'/'deepseek'；主力失败时上层可自动降级到备用 */
@@ -6708,6 +6747,130 @@ function buildPortfolioPrompt(){
   return { sys, user: u, count: rows.length };
 }
 
+/* ============ N3（v68.42.1.008）：收盘复盘日记 ============ */
+/* 本地日期（不用 toISOString，避免晚上 8 点后跨日） */
+function todayLocal(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+/* 当天真实发生的事：成交 / 分红 / 当日盈亏 / 涨跌家数（只用流水，不推断动机） */
+function dailyReviewData(){
+  const today = todayLocal();
+  const ops = [], divs = [];
+  (state.holdings || []).forEach(h => {
+    (h.txs || []).forEach(t => {
+      if (String(t.date || '') !== today) return;
+      const sh = Number(t.shares) || 0;
+      if (sh > 1e-9){
+        ops.push({
+          name: String(h.name || ''), code: String(h.code || ''),
+          side: t.side === 'buy' ? '买入' : '卖出',
+          price: Number(t.price) || NaN, shares: sh,
+          amount: (Number(t.price) || 0) * sh, fee: Number(t.fee) || 0
+        });
+      } else if ((Number(t.amount) || 0) < 0){
+        divs.push({ name: String(h.name || ''), amount: -Number(t.amount) });
+      }
+    });
+  });
+  const audit = holdingAuditRows();
+  let todayPnl = 0, up = 0, down = 0;
+  (state.holdings || []).forEach(h => {
+    if (h.closed) return;
+    const c = calcHolding(h);
+    if (isFinite(c.todayPnl)) todayPnl += c.todayPnl;
+    const q = state.quotes[qkey(h)] || {};
+    if (isFinite(q.pct)){ if (q.pct > 0) up++; else if (q.pct < 0) down++; }
+  });
+  return { today, ops, divs, audit, todayPnl, up, down };
+}
+function getAiReviews(){
+  const a = (state.settings || {}).aiReviews;
+  return Array.isArray(a) ? a.filter(x => x && x.date && x.text) : [];
+}
+function saveAiReview(date, text){
+  const d = new Date();
+  const at = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const list = getAiReviews().filter(r => r.date !== date);   /* 同一天重生成 → 覆盖 */
+  list.unshift({ date, at, text: String(text || '') });
+  state.settings.aiReviews = list.slice(0, 30);                 /* 最多留 30 天，避免 settings 过大影响云同步 */
+  persist.settings();
+  return state.settings.aiReviews;
+}
+function buildDailyReviewPrompt(){
+  const t = dailyReviewData();
+  const rules = getCreedRules();
+  const yuan = v => (v != null && isFinite(v)) ? (Math.abs(v) >= 1e4 ? (v / 1e4).toFixed(2) + '万' : Math.round(v) + '元') : '数据缺失';
+  const sys = '你是交易复盘记录员。用户会给出他今天的真实成交与持仓数据，你要写成一份当天复盘存档。\n' +
+    '硬性规则：\n' +
+    '1. 只能使用给出的数据，严禁新增任何行情、新闻、涨跌原因或心理推测。\n' +
+    '2. 当日没有发生的事不要写；没有成交就明确写「今日无成交」。\n' +
+    '3. 只描述「做了什么」，不评价「该不该做」，不预测明天会怎样。\n' +
+    '4. 输出四段，每段以【标题】开头，段内每条以 - 开头单独一行：\n' +
+    '【今日操作】逐笔列出成交（标的 / 方向 / 价格 / 数量）；无成交写「今日无成交」\n' +
+    '【盈亏概况】当日组合涨跌家数与当日浮动金额；数据缺失就写「数据缺失」\n' +
+    '【纪律对照】对照用户给的心法条目，指出今天的动作有没有明显冲突；没有就写「未见冲突」\n' +
+    '【留档一句话】不超过 30 字，只客观记录今天\n' +
+    '5. 使用简体中文，语气平实，像日记不像荐股。';
+  let u = '【日期】' + t.today + '\n';
+  u += '\n【今日成交】共 ' + t.ops.length + ' 笔\n';
+  u += t.ops.length ? t.ops.map((o, i) => (i + 1) + '. ' + o.name + '(' + o.code + ') ' + o.side +
+    ' · 价格 ' + (isFinite(o.price) ? o.price : '数据缺失') + ' · 数量 ' + (isFinite(o.shares) ? o.shares : '数据缺失') +
+    ' · 金额 ' + yuan(o.amount) + ' · 费用 ' + yuan(o.fee)).join('\n') + '\n' : '今日无成交\n';
+  if (t.divs.length){
+    u += '\n【今日分红】' + t.divs.map(d => d.name + ' ' + yuan(d.amount)).join('；') + '\n';
+  }
+  u += '\n【当日组合】上涨 ' + t.up + ' 家 / 下跌 ' + t.down + ' 家 · 当日浮动 ' + yuan(t.todayPnl) + '\n';
+  u += '【当前持仓】' + t.audit.rows.length + ' 只 · 总市值 ' + yuan(t.audit.totalMv) + '\n';
+  u += '\n【我的心法条目】（仅标题，用于纪律对照）\n';
+  u += rules.map((r, i) => (i + 1) + '. ' + r.t).join('\n') + '\n';
+  return { sys, user: u, count: t.audit.rows.length + t.ops.length };
+}
+function initAiReview(){
+  const box = document.getElementById('aiReviewPanel');
+  if (!box || box.dataset.ready) return;
+  box.dataset.ready = '1';
+  const sel = document.getElementById('aiReviewSel');
+  const body = document.getElementById('aiReviewBody');
+  const btn = document.getElementById('btnAiReview');
+  const show = (text, label) => {
+    body.innerHTML = (label ? '<div style="font-size:11px;color:var(--muted);margin-bottom:6px">' + esc(label) + '</div>' : '') +
+      finAIRender(text, '数据来源：本机记账（当日成交 / 分红 / 持仓 / 当日盈亏）+ 你写的心法条目 · AI 只记录不评价 · 非投资建议');
+  };
+  const refresh = () => {
+    const list = getAiReviews();
+    if (sel) sel.innerHTML = list.length
+      ? list.map((r, i) => '<option value="' + i + '">' + esc(r.date) + (r.at ? ' ' + esc(r.at) : '') + '</option>').join('')
+      : '<option value="">（暂无存档）</option>';
+  };
+  if (sel) sel.onchange = () => {
+    const r = getAiReviews()[Number(sel.value)];
+    if (r) show(r.text, r.date + ' 存档 · 生成于 ' + (r.at || ''));
+  };
+  if (btn) btn.onclick = async () => {
+    if (btn.disabled) return;
+    const t = dailyReviewData();
+    if (!t.audit.rows.length && !t.ops.length && !t.divs.length){
+      body.innerHTML = '<div class="fa-empty">当前没有持仓也没有成交，暂无内容可复盘。</div>';
+      return;
+    }
+    btn.disabled = true; const old = btn.textContent; btn.textContent = '生成中…';
+    body.innerHTML = '<div class="fa-empty"><span class="spin"></span> 正在把今天的真实成交写成复盘存档（约 10-30 秒）…</div>';
+    try {
+      const text = await aiCallWithFallback(buildDailyReviewPrompt());
+      saveAiReview(t.today, text);
+      refresh();
+      if (sel) sel.value = '0';
+      show(text, t.today + ' 存档 · 刚生成');
+      toast('今日复盘已生成并存档', 'ok');
+    } catch(e){
+      body.innerHTML = '<div class="fa-empty" style="color:var(--down)">生成失败：' + esc(e.message) + '</div>';
+    } finally { btn.disabled = false; btn.textContent = old; }
+  };
+  refresh();
+  const list = getAiReviews();
+  if (list.length) show(list[0].text, list[0].date + ' 存档 · 生成于 ' + (list[0].at || ''));
+}
 /* 通用执行器：按钮 → 缓存命中直接展示（不扣额度）→ 否则调用主备 AI → 渲染 */
 function runAiPanel(opt){
   const body = document.getElementById(opt.bodyId), btn = document.getElementById(opt.btnId);
@@ -6751,6 +6914,8 @@ function bindAiPanels(){
   try { refreshAiCfgDesc(); } catch(e){}
   /* v68.42.1.006：设置页内联 Key 表单（输入框 + 保存并测试）初始化 */
   try { initAiInline(); } catch(e){}
+  /* N3：收盘复盘日记（生成 + 存档 + 翻历史） */
+  try { initAiReview(); } catch(e){}
   /* A1 心法合规裁判 */
   runAiPanel({
     bodyId: 'creedAiBody', btnId: 'btnCreedAi',
