@@ -1251,7 +1251,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.009<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.010<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1489,6 +1489,18 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="fa-body" id="aiReviewBody"><div class="fa-empty">点「生成今日复盘」，把今天的真实成交与盈亏写成一篇存档；之后可在右侧下拉翻看历史</div></div>
           </div>
         </div>
+        <!-- 方向一：带记忆的持仓回顾（历史判断 + 当时快照 → 先核对兑现，再谈现在） -->
+        <div class="panel" id="aiRecallPanel">
+          <div class="panel-head">
+            <div class="panel-title">🧠 持仓回顾 · 带记忆<span class="panel-sub">调取这只票的历史 AI 判断 + 当时快照，先核对上次说的兑现没</span></div>
+            <div class="spacer"></div>
+            <select id="aiRecallSel" style="max-width:190px;padding:6px 8px"></select>
+            <button class="btn-sm btn-primary" id="btnAiRecall">生成回顾</button>
+          </div>
+          <div class="fin-ai">
+            <div class="fa-body" id="aiRecallBody"><div class="fa-empty">选一只持仓点「生成回顾」：AI 会先拿现在的数字核对上次的判断兑现了没，再谈现在该怎么看</div></div>
+          </div>
+        </div>
       </section>
 
       <!-- ========== 页：仓位管理 ========== -->
@@ -1694,7 +1706,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.009 · 2026-12-08 12:32 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.010 · 2026-12-08 14:06 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1782,8 +1794,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.42.1.009';
-const APP_BUILD   = '2026-12-08 12:32';
+const APP_VERSION = '1BK_V68.42.1.010';
+const APP_BUILD   = '2026-12-08 14:06';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -2990,7 +3002,11 @@ function updateLivePrices(){
   try {
     if (pid === 'page-overview' && typeof renderOverview === 'function') renderOverview();
     else if (pid === 'page-position' && typeof renderPosition === 'function') renderPosition();
-    else if (pid === 'page-analysis' && typeof renderAnalysis === 'function') renderAnalysis();
+    else if (pid === 'page-analysis' && typeof renderAnalysis === 'function'){
+      renderAnalysis();
+      /* 切到分析页时刷新「持仓回顾」标的列表（首屏 init 时持仓可能尚未就绪） */
+      if (typeof refreshAiRecallSelect === 'function'){ try { refreshAiRecallSelect(); } catch(e){} }
+    }
     else if (pid === 'page-creed' && typeof renderZuxunDealCards === 'function'){
       renderZuxunDealCards(); if (typeof renderCreedStats === 'function') renderCreedStats();
       /* v68.40：心法总纲可编辑渲染 + 编辑器绑定（幂等） */
@@ -6882,6 +6898,195 @@ function initAiReview(){
   const list = getAiReviews();
   if (list.length) show(list[0].text, list[0].date + ' 存档 · 生成于 ' + (list[0].at || ''));
 }
+/* ============ 方向一（v68.42.1.010）：带记忆的持仓回顾 ============
+   关键设计：每次对单只标的的 AI 判断，都连「当时的真实快照」一起存档。
+   下次回顾时把 历史判断原文 + 当时快照 + 当前数据 + 系统算出的变化 一起喂回去，
+   让 AI 先做「兑现核对」再谈现在 —— 这是应用里唯一会越用越值钱的数据。 */
+const AI_JUDGMENT_MAX_PER_CODE = 3;    /* 每只标的只留最近 3 次，防 prompt 膨胀 */
+const AI_JUDGMENT_MAX_TOTAL = 60;      /* 总上限，防 settings 过大拖慢云同步 */
+
+function allAiJudgments(){
+  const a = (state.settings || {}).aiJudgments;
+  return Array.isArray(a) ? a.filter(x => x && x.code && x.text) : [];
+}
+function getAiJudgments(code){
+  const c = String(code || '').replace(/\D/g, '');
+  return allAiJudgments().filter(x => String(x.code).replace(/\D/g, '') === c)
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));   /* 由新到旧 */
+}
+/* 单只标的当前快照：只收本机能即时拿到的字段，拿不到的宁可不写（不造假） */
+function holdingSnapshot(h){
+  if (!h) return null;
+  const c = calcHolding(h);
+  if (!(c.shares > 1e-8)) return null;
+  const q = state.quotes[qkey(h)] || {};
+  let row = null;
+  try { row = holdingAuditRows().rows.find(r => String(r.code) === String(h.code)) || null; } catch(e){}
+  return {
+    price: isFinite(c.price) ? c.price : NaN,
+    cost: isFinite(c.spreadAvg) ? c.spreadAvg : NaN,
+    roi: (row && isFinite(row.roi)) ? row.roi : NaN,
+    mv: isFinite(c.mv) ? c.mv : NaN,
+    w: (row && isFinite(row.w)) ? row.w : NaN,
+    days: holdingDays(h),
+    todayPct: isFinite(q.pct) ? q.pct : NaN,
+    floatPnl: isFinite(c.floatPnl) ? c.floatPnl : NaN
+  };
+}
+function saveAiJudgment(code, name, snap, text, src){
+  const c = String(code || '').replace(/\D/g, '');
+  const d = new Date();
+  const p2 = n => String(n).padStart(2, '0');
+  const at = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  const merged = allAiJudgments().concat([{ code: c, name: String(name || ''), at, date: at.slice(0, 10),
+    snap: snap || {}, text: String(text || ''), src: String(src || '') }]);
+  /* 每只标的只保留最近 N 条 */
+  const byCode = {};
+  merged.forEach(r => { const k = String(r.code); (byCode[k] = byCode[k] || []).push(r); });
+  let out = [];
+  Object.keys(byCode).forEach(k => { out = out.concat(byCode[k].slice(-AI_JUDGMENT_MAX_PER_CODE)); });
+  out.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  state.settings.aiJudgments = out.slice(0, AI_JUDGMENT_MAX_TOTAL);
+  persist.settings();
+  return state.settings.aiJudgments;
+}
+/* 带记忆的回顾 prompt：历史判断 + 当时快照 + 现在 + 系统算的变化 */
+function buildJudgmentRecallPrompt(code){
+  const c = String(code || '').replace(/\D/g, '');
+  const h = (state.holdings || []).find(x => String(x.code) === c);
+  if (!h) return null;
+  const cur = holdingSnapshot(h);
+  if (!cur) return null;
+  const hist = getAiJudgments(c);
+  const pct = v => isFinite(v) ? Number(v).toFixed(2) + '%' : '数据缺失';
+  const num = v => isFinite(v) ? Number(v).toFixed(2) : '数据缺失';
+  const yuan = v => (v != null && isFinite(v)) ? (Math.abs(v) >= 1e4 ? (v / 1e4).toFixed(2) + '万' : Math.round(v) + '元') : '数据缺失';
+  const sys = '你是持仓判断的复盘助手。用户会给出：\n' +
+    '（1）这只标的过去若干次由你本人做出的判断原文，以及每次判断发生时的真实数据快照；\n' +
+    '（2）当前的真实数据；\n' +
+    '（3）系统算出的「自上次判断以来的实际变化」。\n' +
+    '硬性规则：\n' +
+    '1. 只能使用给出的数据，严禁新增任何行情、新闻、外部事件或推测性事实。\n' +
+    '2. 必须先做兑现核对：上次提出的问题或机会，用现在的数字说明是「已兑现 / 未兑现 / 数据不足以判断」，不许含糊带过。\n' +
+    '3. 不预测涨跌，不推荐买卖，不评价用户该不该继续持有。\n' +
+    '4. 缺失项一律写「数据缺失」。\n' +
+    '5. 输出四段，每段以【标题】开头，段内每条以 - 开头单独一行：\n' +
+    '【上次判断兑现】逐条对照上次提到的要点，写清兑现与否并给出依据数字；若没有历史判断，本段写「首次留档，无历史判断可对照」\n' +
+    '【这期间发生了什么】只用系统给出的变化行来描述，不要编造原因\n' +
+    '【现在和上次的关键差异】列出 1-3 处真正的差异，每处带前后数字\n' +
+    '【一句话结论】不超过 40 字\n' +
+    '6. 使用简体中文，语气克制，像复盘不像荐股。';
+  let u = '【标的】' + String(h.name || '') + '(' + c + ')\n';
+  u += '\n【历史判断记录】共 ' + hist.length + ' 次（由新到旧）\n';
+  if (!hist.length){
+    u += '无（这是第一次为这只标的留档，暂无可对照的旧判断）\n';
+  } else {
+    hist.forEach((r, i) => {
+      const s = r.snap || {};
+      u += '── 第 ' + (i + 1) + ' 次 · ' + r.at + (r.src ? ' · 来源：' + r.src : '') + ' ──\n';
+      u += '当时快照：价格 ' + num(s.price) + ' · 摊薄成本 ' + num(s.cost) + ' · 浮盈 ' + pct(s.roi) +
+        ' · 占组合 ' + pct(s.w) + ' · 持有 ' + (isFinite(s.days) ? s.days + ' 天' : '数据缺失') +
+        (isFinite(s.pe) ? ' · PE ' + num(s.pe) + (isFinite(s.pePct) ? '（分位 ' + num(s.pePct) + '%）' : '') : '') + '\n';
+      u += '当时判断：' + String(r.text).slice(0, 800) + (String(r.text).length > 800 ? '…（已截断）' : '') + '\n';
+    });
+  }
+  u += '\n【当前真实数据】\n';
+  u += '价格 ' + num(cur.price) + ' · 摊薄成本 ' + num(cur.cost) + ' · 浮盈 ' + pct(cur.roi) +
+    ' · 占组合 ' + pct(cur.w) + ' · 持有 ' + (isFinite(cur.days) ? cur.days + ' 天' : '数据缺失') +
+    ' · 市值 ' + yuan(cur.mv) + ' · 浮动盈亏 ' + yuan(cur.floatPnl) +
+    (isFinite(cur.todayPct) ? ' · 今日 ' + pct(cur.todayPct) : '') + '\n';
+  u += '\n【自上次以来实际变化】（系统计算，不是推测）\n';
+  if (!hist.length){
+    u += '- 无历史记录，暂无变化可算\n';
+  } else {
+    const p = hist[0].snap || {};
+    const d = (label, a, b, unit) => {
+      if (!isFinite(a) || !isFinite(b)){ u += '- ' + label + '：数据缺失\n'; return; }
+      const diff = b - a;
+      u += '- ' + label + '：' + Number(a).toFixed(2) + (unit || '') + ' → ' + Number(b).toFixed(2) + (unit || '') +
+        '（' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + (unit || '') + '）\n';
+    };
+    d('价格', p.price, cur.price, '');
+    d('浮盈率', p.roi, cur.roi, '%');
+    d('占组合', p.w, cur.w, '%');
+    d('持有天数', p.days, cur.days, ' 天');
+    u += '- 上次判断日期：' + hist[0].at + '\n';
+  }
+  u += '\n【今天日期】' + todayLocal() + '\n';
+  return { sys, user: u, count: 1 };
+}
+/* 标的刷新：init 阶段持仓可能还没加载完，所以用户交互 / 切页时都要重填一次 */
+function refreshAiRecallSelect(){
+  const sel = document.getElementById('aiRecallSel');
+  if (!sel) return 0;
+  const list = (state.holdings || []).filter(h => !h.closed && calcHolding(h).shares > 1e-8);
+  const cur = sel.value;
+  sel.innerHTML = list.length ? list.map(h => {
+    const n = getAiJudgments(h.code).length;
+    return '<option value="' + esc(h.code) + '">' + esc(h.name || h.code) + (n ? '（' + n + ' 次）' : '') + '</option>';
+  }).join('') : '<option value="">（暂无持仓）</option>';
+  if (cur && list.some(h => String(h.code) === cur)) sel.value = cur;
+  else if (list.length) sel.value = list[0].code;
+  return list.length;
+}
+function initAiRecall(){
+  const box = document.getElementById('aiRecallPanel');
+  if (!box || box.dataset.ready) return;
+  box.dataset.ready = '1';
+  const sel = document.getElementById('aiRecallSel');
+  const body = document.getElementById('aiRecallBody');
+  const btn = document.getElementById('btnAiRecall');
+  if (!sel || !body || !btn) return;
+  const fillSel = () => refreshAiRecallSelect();
+  const showTimeline = () => {
+    const hist = getAiJudgments(sel.value);
+    if (!hist.length){
+      body.innerHTML = '<div class="fa-empty">这只标的还没有历史判断存档。点「生成回顾」会存下第一条，之后每次回顾都能对照上一次。</div>';
+      return;
+    }
+    body.innerHTML = hist.map(r => {
+      const s = r.snap || {};
+      const meta = [
+        isFinite(s.price) ? '价格 ' + Number(s.price).toFixed(2) : '',
+        isFinite(s.roi) ? '浮盈 ' + Number(s.roi).toFixed(2) + '%' : '',
+        isFinite(s.w) ? '占组合 ' + Number(s.w).toFixed(2) + '%' : '',
+        isFinite(s.days) ? '持有 ' + s.days + ' 天' : ''
+      ].filter(Boolean).join(' · ');
+      return '<div class="fa-block"><h4>' + esc(r.at) + (r.src ? ' · ' + esc(r.src) : '') + '</h4>' +
+        '<p style="color:var(--muted);font-size:11px;margin:0 0 5px">当时：' + esc(meta || '快照数据缺失') + '</p>' +
+        '<p>' + esc(String(r.text).slice(0, 240)) + (String(r.text).length > 240 ? '…' : '') + '</p></div>';
+    }).join('') + '<div class="fa-src">历史判断存档于本机 settings（随备份 / 手动云同步）· 每只最多保留 ' +
+      AI_JUDGMENT_MAX_PER_CODE + ' 条 · 非投资建议</div>';
+  };
+  sel.onchange = showTimeline;
+  /* 交互时再刷一次标的（首屏 init 时持仓可能尚未就绪） */
+  sel.onmousedown = () => { fillSel(); };
+  sel.onfocus = () => { fillSel(); };
+  btn.onclick = async () => {
+    if (btn.disabled) return;
+    fillSel();
+    const built = buildJudgmentRecallPrompt(sel.value);
+    if (!built){
+      body.innerHTML = '<div class="fa-empty">这只标的当前没有持仓（或已清仓），无法做回顾。</div>';
+      return;
+    }
+    btn.disabled = true; const old = btn.textContent; btn.textContent = '回顾中…';
+    body.innerHTML = '<div class="fa-empty"><span class="spin"></span> 正在把历史判断与当前数据一起交给 AI（约 10-30 秒）…</div>';
+    try {
+      const text = await aiCallWithFallback(built);
+      const h = (state.holdings || []).find(x => String(x.code) === String(sel.value));
+      if (h) saveAiJudgment(h.code, h.name, holdingSnapshot(h), text, '持仓回顾');
+      fillSel();
+      body.innerHTML = '<div style="font-size:11px;color:var(--muted);margin-bottom:6px">已存档 · 切换标的下拉可看这只票的历史时间线</div>' +
+        finAIRender(text, '数据来源：本机记账（历史判断存档 + 当时快照 + 当前持仓与行情）+ 系统计算的变化行 · AI 只做兑现核对，未新增数字 · 非投资建议');
+      toast('回顾已生成并存档', 'ok');
+    } catch(e){
+      body.innerHTML = '<div class="fa-empty" style="color:var(--down)">生成失败：' + esc(e.message) + '</div>';
+    } finally { btn.disabled = false; btn.textContent = old; }
+  };
+  fillSel();
+  showTimeline();
+}
 /* 通用执行器：按钮 → 缓存命中直接展示（不扣额度）→ 否则调用主备 AI → 渲染 */
 function runAiPanel(opt){
   const body = document.getElementById(opt.bodyId), btn = document.getElementById(opt.btnId);
@@ -6927,6 +7132,8 @@ function bindAiPanels(){
   try { initAiInline(); } catch(e){}
   /* N3：收盘复盘日记（生成 + 存档 + 翻历史） */
   try { initAiReview(); } catch(e){}
+  /* 方向一：带记忆的持仓回顾 */
+  try { initAiRecall(); } catch(e){}
   /* A1 心法合规裁判 */
   runAiPanel({
     bodyId: 'creedAiBody', btnId: 'btnCreedAi',
@@ -7006,11 +7213,21 @@ async function openFinanceDialog(code, nameOverride){
         if (cached) aiBox.innerHTML = finAIRender(cached);
         aiBtn.onclick = async () => {
           aiBtn.disabled = true; const old = aiBtn.textContent; aiBtn.textContent = '解读中…';
-          aiBox.innerHTML = '<div class="fa-empty"><span class="spin"></span> 正在把真实财报数据交给 DeepSeek 解读（约 10-30 秒）…</div>';
+          aiBox.innerHTML = '<div class="fa-empty"><span class="spin"></span> 正在把真实财报数据交给 AI 解读（约 10-30 秒）…</div>';
           try {
             const prompt = buildAIPrompt(finData);
             const text = await aiCallWithFallback(prompt);
             finAICacheSet(finData, text);
+            /* 方向一：财报解读也进「判断时间线」（带当时 PE/PB 快照），供以后核对兑现 */
+            try {
+              const hh = (state.holdings || []).find(x => String(x.code) === String(finData.code));
+              const sn = hh ? (holdingSnapshot(hh) || {}) : {};
+              if (isFinite(finData.pe)) sn.pe = finData.pe;
+              if (isFinite(finData.pb)) sn.pb = finData.pb;
+              if (isFinite(finData.pePct)) sn.pePct = finData.pePct;
+              if (isFinite(finData.pbPct)) sn.pbPct = finData.pbPct;
+              saveAiJudgment(finData.code, finData.name, sn, text, '财报解读');
+            } catch(e){}
             aiBox.innerHTML = finAIRender(text);
           } catch (err){
             aiBox.innerHTML = '<div class="fa-empty" style="color:var(--down)">AI 解读失败：' + esc(err.message) +
