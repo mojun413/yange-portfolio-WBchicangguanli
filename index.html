@@ -144,6 +144,25 @@ body{
 .ver-deploy-tag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;
   background:rgba(34,197,94,.13);color:#15803d;border:1px solid rgba(34,197,94,.28);
   font-size:9.5px;font-weight:700;letter-spacing:.2px;vertical-align:1px;line-height:1.5}
+/* ===== v68.42.1.017：运行异常徽章 + 异常记录列表（收尾：异常告警） ===== */
+.err-chip{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:3px 9px;border-radius:999px;
+  background:rgba(220,38,38,.10);color:#b91c1c;border:1px solid rgba(220,38,38,.30);
+  font-size:11.5px;font-weight:700;line-height:1.4;cursor:pointer;white-space:nowrap;transition:.15s;
+  font-family:inherit}
+.err-chip:hover{background:rgba(220,38,38,.18);border-color:rgba(220,38,38,.45);transform:translateY(-1px)}
+.err-chip b{font-variant-numeric:tabular-nums}
+.err-list{max-height:58vh;overflow:auto}
+.err-item{padding:8px 0;border-bottom:1px solid var(--line-2)}
+.err-item:last-child{border-bottom:0}
+.err-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.err-h b{color:#b91c1c}
+.err-n{padding:0 5px;border-radius:999px;background:rgba(220,38,38,.12);color:#b91c1c;font-size:10.5px;font-weight:700}
+.err-m{margin-top:3px;font-size:12px;color:var(--text);word-break:break-all}
+.err-d{margin:6px 0 0;padding:7px 9px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;
+  font-size:11px;line-height:1.55;color:var(--txt-2);white-space:pre-wrap;word-break:break-all;max-height:120px;overflow:auto}
+:root[data-theme^="dark"] .err-chip{background:rgba(248,113,113,.14);color:#fca5a5;border-color:rgba(248,113,113,.32)}
+:root[data-theme^="dark"] .err-chip:hover{background:rgba(248,113,113,.22)}
+:root[data-theme^="dark"] .err-h b,:root[data-theme^="dark"] .err-n{color:#fca5a5}
 .status{font-size:12px;color:var(--muted);white-space:nowrap}
 .status b{color:var(--text);font-weight:600}
 .tb-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -1214,7 +1233,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.016<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.017<span class="ver-deploy-tag">双端部署</span></span>
+        <button class="err-chip" id="errChip" style="display:none" title="检测到运行异常 · 点击查看详情"><span aria-hidden="true">⚠</span> 异常 <b id="errChipN">0</b></button>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1229,6 +1249,9 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
     </div>
 
     <div class="wrap">
+
+      <!-- v68.42.1.017：启动自检提示条（仅当启动异常 / 关键数据为空时出现） -->
+      <div class="hint" id="bootWarn" style="display:none;margin:0 0 12px"></div>
 
       <!-- ========== 页：总览 ========== -->
       <section class="page active" id="page-overview">
@@ -1681,9 +1704,20 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="setting-row"><div><div class="t">数据备份</div><div class="d">导出 / 导入 JSON 备份，防数据丢失</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnExport2">导出 JSON</button><button class="btn-sm" id="btnImport2">导入 JSON</button></div></div>
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
+            <div class="setting-row"><div><div class="t">自动快照</div><div class="d" id="autoSnapDesc">数据变更后自动留存最近 6 份 · 误删 / 误改 / 拉错云端可一键回滚</div></div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+                <button class="btn-sm" id="btnAutoSnapNow" title="立即把当前全部数据存一份快照">立即快照</button>
+                <button class="btn-sm" id="btnAutoSnapHist" title="查看最近快照，可回滚到任意一份">快照历史</button>
+                <button class="btn-sm" id="btnAutoSnapClear" title="清空全部自动快照（不影响当前数据）">清空</button>
+              </div></div>
+            <div class="setting-row"><div><div class="t">运行异常</div><div class="d" id="errRowDesc">未检测到运行异常</div></div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+                <button class="btn-sm" id="btnErrView" title="查看自动捕获的异常详情（可复制 / 清空）">查看</button>
+                <button class="btn-sm" id="btnErrClear" title="清空异常记录（不动持仓数据）">清除</button>
+              </div></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.016 · 2026-12-08 16:10 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.017 · 2026-12-08 16:24 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1769,8 +1803,162 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.42.1.016';
-const APP_BUILD   = '2026-12-08 16:10';
+const APP_VERSION = '1BK_V68.42.1.017';
+const APP_BUILD   = '2026-12-08 16:24';
+
+/* =========================================================================
+ *  运行异常告警（v68.42.1.017 收尾）
+ *  目的：白屏 / 静默失败时应用能自己说清「发生了什么」，不再靠人回忆现场。
+ *  三条捕获线：① window error（脚本报错 + 资源加载失败）
+ *             ② unhandledrejection（Promise 未捕获）
+ *             ③ 启动自检（init 抛错 / 关键容器与数据没渲染出来，见 bootAlert）
+ *  存储：localStorage `pm_errlog`，最多 30 条；同 (类型+消息) 合并并累加次数。
+ *  展示：顶栏红色「⚠ 异常 N」徽章（有异常才出现，点击看详情/复制/清空）
+ *       + 设置页「运行异常」行 + 总览顶部启动提示条。
+ *  注：ECharts 等「只做增强」的可选资源加载失败属设计内降级，不计入异常，
+ *      否则弱网下每次打开都报红，会把真正的错误淹没（见 ecReady 契约）。
+ * ========================================================================= */
+const ERR_LOG_KEY = 'pm_errlog';
+const ERR_LOG_MAX = 30;
+const ERR_IGNORE_RE = /AbortError|Failed to fetch|NetworkError|Load failed|ECONNRESET|operation was aborted|net::ERR_/i;
+
+function errLogRead(){
+  try { const a = JSON.parse(localStorage.getItem(ERR_LOG_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function errLogWrite(a){
+  try { localStorage.setItem(ERR_LOG_KEY, JSON.stringify(a.slice(0, ERR_LOG_MAX))); } catch (e) {}
+}
+function logRuntimeError(kind, message, detail){
+  try {
+    let msg = (message == null ? '' : String(message)).replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!msg) msg = '未知错误（无消息）';
+    if (ERR_IGNORE_RE.test(msg)) return null;
+    const list = errLogRead();
+    const key = kind + '|' + msg;
+    const hit = list.find(x => x && x.key === key);
+    if (hit){
+      hit.n = (hit.n || 1) + 1;
+      hit.ts = Date.now();
+      if (detail) hit.detail = String(detail).slice(0, 1200);
+    } else {
+      list.unshift({ key, kind, msg,
+        detail: String(detail || '').slice(0, 1200),
+        ts: Date.now(), n: 1,
+        ver: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '') });
+    }
+    errLogWrite(list);
+    try { renderErrChip(); } catch (e) {}
+    try { renderErrRow(); } catch (e) {}
+    return list;
+  } catch (e) { return null; }
+}
+function errKindLabel(k){
+  return ({ script:'脚本报错', promise:'异步未捕获', resource:'资源加载', boot:'启动自检', manual:'手动记录' })[k] || k || '异常';
+}
+function errLogClear(){
+  try { localStorage.removeItem(ERR_LOG_KEY); } catch (e) {}
+  try { renderErrChip(); } catch (e) {}
+  try { renderErrRow(); } catch (e) {}
+}
+function renderErrChip(){
+  const chip = document.getElementById('errChip');
+  if (!chip) return 0;
+  const list = errLogRead();
+  const n = list.length;
+  const nEl = document.getElementById('errChipN');
+  if (nEl) nEl.textContent = n > 99 ? '99+' : String(n);
+  chip.style.display = n ? '' : 'none';
+  if (n){
+    const last = list[0] || {};
+    chip.title = '检测到 ' + n + ' 类运行异常（最近：' + new Date(last.ts || Date.now()).toLocaleString() + '）· 点击查看详情 / 复制 / 清空';
+    if (!chip.dataset.bound){ chip.dataset.bound = '1'; chip.onclick = () => openErrLogDialog(); }
+  }
+  return n;
+}
+function renderErrRow(){
+  const el = document.getElementById('errRowDesc');
+  if (!el) return 0;
+  const list = errLogRead();
+  if (!list.length){
+    el.innerHTML = '未检测到运行异常 · 启动报错 / 脚本异常 / 异步未捕获都会自动记在这里';
+    return 0;
+  }
+  const last = list[0] || {};
+  el.innerHTML = '已记录 <b>' + list.length + '</b> 类运行异常 · 最近 ' + esc(new Date(last.ts || Date.now()).toLocaleString()) +
+    ' · <b>' + esc(String(last.msg || '').slice(0, 70)) + '</b>';
+  return list.length;
+}
+function openErrLogDialog(){
+  const list = errLogRead();
+  const items = list.length ? list.map(x => {
+    const t = new Date(x.ts || Date.now()).toLocaleString();
+    return '<div class="err-item">' +
+      '<div class="err-h"><b>' + esc(errKindLabel(x.kind)) + '</b>' +
+      ((x.n || 1) > 1 ? '<span class="err-n">×' + x.n + '</span>' : '') +
+      '<span class="dim">' + esc(t) + (x.ver ? ' · ' + esc(x.ver) : '') + '</span></div>' +
+      '<div class="err-m mono">' + esc(x.msg || '') + '</div>' +
+      (x.detail ? '<pre class="err-d mono">' + esc(String(x.detail).split('\n').slice(0, 6).join('\n')) + '</pre>' : '') +
+      '</div>';
+  }).join('') : '<div class="empty">暂无异常记录 —— 说明最近运行正常。启动报错、脚本异常、异步未捕获都会自动记在这里。</div>';
+  const mask = document.createElement('div');
+  mask.className = 'mask';
+  mask.innerHTML = '<div class="modal" style="max-width:620px">' +
+    '<h3 style="margin:0 0 6px">运行异常记录（' + list.length + ' 类）</h3>' +
+    '<div class="dim" style="font-size:12px;margin-bottom:8px">自动捕获：脚本报错 / 异步未捕获 / 资源加载 / 启动自检。数据出现异常时，优先到「设置 → 自动快照」回滚最近一份。</div>' +
+    '<div class="err-list">' + items + '</div>' +
+    '<div class="mf"></div></div>';
+  document.body.appendChild(mask);
+  const mf = mask.querySelector('.mf');
+  const mk = (label, cls, fn) => {
+    const b = document.createElement('button');
+    b.textContent = label; if (cls) b.className = cls;
+    b.onclick = fn; mf.appendChild(b);
+  };
+  mk('复制全部', 'btn-sm', () => {
+    const txt = list.map(x => '[' + new Date(x.ts || Date.now()).toLocaleString() + '] ' +
+      errKindLabel(x.kind) + ' ×' + (x.n || 1) + '\n' + (x.msg || '') + (x.detail ? '\n' + x.detail : '')).join('\n\n');
+    try {
+      navigator.clipboard.writeText(txt)
+        .then(() => toast('已复制 ' + list.length + ' 类异常记录', 'ok'))
+        .catch(() => toast('复制失败，可长按选中文本手动复制', 'warn'));
+    } catch (e) { toast('复制失败，可长按选中文本手动复制', 'warn'); }
+  });
+  mk('清空记录', 'btn-warn btn-sm', () => {
+    if (!confirm('清空全部运行异常记录？（只清日志，不动持仓数据）')) return;
+    errLogClear(); mask.remove(); toast('异常记录已清空', 'ok');
+  });
+  mk('关闭', 'btn-primary', () => mask.remove());
+  mask.addEventListener('mousedown', e => { if (e.target === mask) mask.remove(); });
+}
+
+/* 挂钩子：必须尽早安装（放在脚本最前），否则捕获不到启动阶段的报错 */
+(function installErrorHooks(){
+  try {
+    if (typeof window === 'undefined' || window.__errHooked) return;
+    window.__errHooked = true;
+    window.addEventListener('error', function(e){
+      const tg = e && e.target;
+      if (tg && tg !== window && tg.tagName){
+        const tag = String(tg.tagName).toLowerCase();
+        const src = String(tg.src || tg.href || '');
+        if (/echarts/i.test(src)) return;              /* 可选增强资源，失败属设计内降级 */
+        if (tag === 'script' || tag === 'link' || tag === 'img' || tag === 'source'){
+          logRuntimeError('resource', tag + ' 加载失败：' + src.split('/').pop().slice(0, 120), src);
+          return;
+        }
+      }
+      const msg = (e && e.message) || '';
+      const where = (e && e.filename) ? (' @ ' + String(e.filename).split('/').pop() + ':' + (e.lineno || 0)) : '';
+      logRuntimeError('script', (msg || '未知脚本错误') + where, (e && e.error && e.error.stack) || '');
+    }, true);
+    window.addEventListener('unhandledrejection', function(e){
+      const r = e && e.reason;
+      const msg = (r && (r.message || r)) || 'Promise 未捕获拒绝';
+      logRuntimeError('promise', String(msg).slice(0, 280), (r && r.stack) || '');
+    });
+  } catch (e) {}
+})();
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -1837,6 +2025,7 @@ function switchPage(page){
   if (page === 'trades'){ try { initDealTabs(); updateDealCounts(); if (typeof renderStatsChart === 'function') renderStatsChart(); } catch(e){} }   /* 交易页视图绑定 + 条数 + 月度图表 */
   if (page === 'position'){ setTimeout(() => { try { if (ecReady() && typeof renderPosition === 'function') renderPosition(); else ecResizeAll(); } catch(e){} }, 60); }   /* v68.42.1.013：页面可见后把环形图升级为 ECharts（首屏 renderAll 时容器宽 0，只能走 SVG） */
   if (page === 'settings'){ try { warnStorageCapacity(); } catch(e){} }   /* 1BK_V68.13.1.009：切到设置页刷新容量预警 */
+  if (page === 'settings'){ try { renderAutoSnapRow(); renderErrRow(); renderErrChip(); } catch(e){} }   /* v68.42.1.017：快照 / 异常行状态 */
   /* v68.40：切到心法页即时渲染可编辑总纲 + 绑定编辑器（不等 2 秒 tick） */
   if (page === 'creed'){
     try { bindCreedEditor(); renderCreedRules(); renderZuxunDealCards(); renderCreedStats(); } catch(e){}
@@ -2522,6 +2711,8 @@ function load(key, def){
    dataRev          : 数据版本号，核心数据每次落盘 +1
    markDataChanged(): 打脏标记 + 500ms 兜底重绘（调用方若已 renderAll 则不重复渲染） */
 const CORE_DATA_KEYS = { holdings:1, dailyOps:1, trades:1, settings:1, externalClosed:1 };
+/* v68.42.1.017：自动快照的触发名单——比 CORE_DATA_KEYS 少一个 settings（避免界面偏好刷掉数据快照） */
+const SNAP_TRIGGER_KEYS = { holdings:1, dailyOps:1, trades:1, externalClosed:1 };
 let dataRev = 0, lastDataChangeAt = 0, lastRenderAllAt = 0, dirtyRenderTimer = null;
 function markDataChanged(){
   dataRev++;
@@ -2539,6 +2730,11 @@ function save(key, val){
   if (CORE_DATA_KEYS[key]) markDataChanged();     /* 只有核心数据变更才触发全量重绘 */
   /* 云端同步钩子：本地持久化后打「待同步」标记（v53.1 起不再自动推送，见 scheduleCloudPush） */
   if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+  /* v68.42.1.017 自动滚动快照：只对「可录入数据」留档。
+     settings 也属 CORE_DATA_KEYS，但主题/排序/页签切换太频繁，不进触发名单，否则会把真正的数据快照挤掉。 */
+  if (SNAP_TRIGGER_KEYS[key] && typeof autoSnapshot === 'function'){
+    try { autoSnapshot('数据变更'); } catch (e) {}
+  }
 }
 
 const state = {
@@ -9936,6 +10132,275 @@ function warnStorageCapacity(){
   } catch(e){ return 0; }
 }
 
+/* ===================== 自动滚动快照（v68.42.1.017 收尾）=====================
+   目的：任何「数据写坏 / 误删标的 / 拉错云端」的场景都能一键回到几分钟前。
+   触发：save() 落盘「可录入数据」后自动调用（holdings / trades / dailyOps / externalClosed）；
+        **settings 不触发**（主题、排序、页签切换会频繁变动，会挤掉真正的数据快照）。
+   去重：与上一份指纹相同 → 不存；两次间隔 < 15 秒 → 跳过（避免连续输入刷爆存储）。
+   保留：最多 6 份，总体积 ≤ 1.2MB（localStorage 上限约 5MB，单份约 97KB）。
+   恢复：设置页「快照历史」→ 选一份 → 覆盖本机数据 + 全量重绘（云端不动，需要时再手动上传）。*/
+const AUTO_SNAP_MAX = 6;
+const AUTO_SNAP_MAX_BYTES = 1200 * 1024;
+const AUTO_SNAP_MIN_GAP = 15000;
+let _autoSnapBusy = false;
+
+function autoSnapPayload(){
+  let wl = [], wb = [];
+  try { wl = watchList || []; } catch (e) {}
+  try { wb = watchBuy || []; } catch (e) {}
+  return {
+    holdings: state.holdings || [],
+    trades: state.trades || [],
+    dailyOps: state.dailyOps || [],
+    externalClosed: state.externalClosed || [],
+    settings: state.settings || {},
+    watchlist: wl, watchbuy: wb,
+    snapshots: state.snapshots || {}
+  };
+}
+/* 轻量指纹（djb2 + sdbm 双哈希 + 长度）：只为判「数据有没有变」，不做安全用途 */
+function autoSnapFingerprint(str){
+  let h1 = 5381, h2 = 52711;
+  for (let i = 0; i < str.length; i++){
+    const c = str.charCodeAt(i);
+    h1 = ((h1 * 33) ^ c) >>> 0;
+    h2 = ((h2 * 31) + c) >>> 0;
+  }
+  return str.length.toString(36) + '-' + h1.toString(36) + '-' + h2.toString(36);
+}
+function autoSnapList(){
+  const a = load('autosnap', []);
+  return Array.isArray(a) ? a.filter(x => x && x.data) : [];
+}
+function autoSnapStat(){
+  const a = autoSnapList();
+  let bytes = 0;
+  a.forEach(x => { bytes += (x.size || 0); });
+  return { n: a.length, bytes, last: a.length ? (a[0].ts || 0) : 0 };
+}
+function autoSnapshot(reason, force){
+  if (_autoSnapBusy) return null;
+  _autoSnapBusy = true;
+  try {
+    if (typeof state === 'undefined' || !state || !Array.isArray(state.holdings)) return null;
+    const payload = autoSnapPayload();
+    const fp = autoSnapFingerprint(JSON.stringify(payload));
+    const list = autoSnapList();
+    const last = list[0];
+    if (!force && last){
+      if (last.fp === fp) return null;                                    /* 数据没变 → 不落盘 */
+      if (Date.now() - (last.ts || 0) < AUTO_SNAP_MIN_GAP) return null;   /* 太密 → 跳过 */
+    }
+    const rec = {
+      ts: Date.now(), ver: APP_VERSION, fp, reason: reason || '自动',
+      size: 0,
+      n: { h: payload.holdings.length, t: payload.trades.length, d: payload.dailyOps.length },
+      data: payload
+    };
+    rec.size = JSON.stringify(rec.data).length;
+    list.unshift(rec);
+    /* 双限：份数 + 总体积，从旧到新淘汰 */
+    let total = 0;
+    list.forEach(x => { total += (x.size || 0); });
+    while (list.length > 1 && (list.length > AUTO_SNAP_MAX || total > AUTO_SNAP_MAX_BYTES)){
+      const drop = list.pop();
+      total -= (drop && drop.size || 0);
+    }
+    if (!saveDirect('autosnap', list) && force && typeof toast === 'function'){
+      toast('快照未保存：本地存储已满，请到「设置 → 自动快照 → 清空」腾出空间', 'warn');
+    }
+    try { renderAutoSnapRow(); } catch (e) {}
+    return rec;  } catch (e) {
+    return null;
+  } finally {
+    _autoSnapBusy = false;
+  }
+}
+/* 直写 localStorage（不走 save()，避免 save → snapshot → save 递归） */
+function saveDirect(key, val){
+  try { localStorage.setItem(K(key), JSON.stringify(val)); return true; }
+  catch (e) {
+    /* 容量不足：先砍最旧的再试一次 */
+    try {
+      const list = Array.isArray(val) ? val.slice(0, 1) : val;
+      localStorage.setItem(K(key), JSON.stringify(list));
+      return true;
+    } catch (e2) { return false; }
+  }
+}
+function renderAutoSnapRow(){
+  const el = document.getElementById('autoSnapDesc');
+  if (!el) return 0;
+  const s = autoSnapStat();
+  if (!s.n){
+    el.innerHTML = '尚未留存快照 · 数据变更后自动记录，最多保留 6 份';
+    return 0;
+  }
+  el.innerHTML = '已留存 <b>' + s.n + '</b> 份（上限 ' + AUTO_SNAP_MAX + ' 份）· 占用 <b>' +
+    (s.bytes / 1024).toFixed(0) + 'KB</b> · 最近 ' + esc(new Date(s.last).toLocaleString());
+  return s.n;
+}
+async function restoreAutoSnap(ts){
+  const list = autoSnapList();
+  const rec = list.find(x => x.ts === ts);
+  if (!rec || !rec.data){ toast('该快照不存在或已损坏', 'err'); return false; }
+  const d = rec.data;
+  const ok = await confirmBox('回滚到这份自动快照？',
+    '快照时间：<b>' + new Date(rec.ts).toLocaleString() + '</b><br>' +
+    '内容：持仓 <b>' + (d.holdings || []).length + '</b> 个标的 · 做T台账 <b>' + (d.trades || []).length +
+    '</b> 笔 · 每日操作 <b>' + (d.dailyOps || []).length + '</b> 条<br><br>' +
+    '回滚 = 用这份快照覆盖<b>本机</b>当前数据（云端不动；需要时再去「云端同步」点「本机覆盖云端」）。<br>' +
+    '会先把当前状态另存一份，回滚错了还能再换回来。', '确认回滚');
+  if (!ok) return false;
+  _autoSnapBusy = true;
+  try {
+    /* 双保险：先把「当前」存一份（跳过去重），回滚错了也能回来 */
+    const keep = autoSnapPayload();
+    const curList = autoSnapList();
+    const curRec = { ts: Date.now(), ver: APP_VERSION, fp: autoSnapFingerprint(JSON.stringify(keep)),
+      reason: '回滚前留存', size: JSON.stringify(keep).length,
+      n: { h: keep.holdings.length, t: keep.trades.length, d: keep.dailyOps.length }, data: keep };
+    curList.unshift(curRec);
+    while (curList.length > AUTO_SNAP_MAX) curList.pop();
+    saveDirect('autosnap', curList);
+
+    state.holdings = Array.isArray(d.holdings) ? d.holdings : [];
+    state.trades = Array.isArray(d.trades) ? d.trades : [];
+    state.dailyOps = Array.isArray(d.dailyOps) ? d.dailyOps : [];
+    state.externalClosed = Array.isArray(d.externalClosed) ? d.externalClosed : [];
+    if (d.settings && typeof d.settings === 'object') state.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings);
+    if (d.snapshots && typeof d.snapshots === 'object') state.snapshots = d.snapshots;
+    if (Array.isArray(d.watchlist)){ watchList = d.watchlist; persistWatch(); }
+    if (Array.isArray(d.watchbuy)){ watchBuy = d.watchbuy; persistWatchBuy(); }
+    persist.holdings(); persist.trades(); persist.dailyOps(); persist.settings();
+    save('externalClosed', state.externalClosed);
+    saveSnapshots();
+    try { applySettingsToUI(); } catch (e) {}
+    renderAll();
+    toast('已回滚到 ' + new Date(rec.ts).toLocaleString() + ' 的自动快照（' + state.holdings.length + ' 个标的）', 'ok');
+    return true;
+  } catch (e) {
+    toast('回滚失败：' + e.message, 'err');
+    return false;
+  } finally {
+    _autoSnapBusy = false;
+    try { renderAutoSnapRow(); } catch (e) {}
+  }
+}
+function openAutoSnapDialog(){
+  const list = autoSnapList();
+  const items = list.length ? list.map((x, i) => {
+    const d = x.data || {};
+    const t = new Date(x.ts || Date.now()).toLocaleString();
+    return '<div style="display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line-2)">' +
+      '<div><b>' + esc(t) + '</b>' + (i === 0 ? ' <span class="err-n" style="background:rgba(34,197,94,.14);color:#15803d">最新</span>' : '') +
+      '<div class="dim" style="font-size:11.5px">' + esc(x.reason || '自动') + ' · 持仓 ' + ((d.holdings || []).length) +
+      ' · 台账 ' + ((d.trades || []).length) + ' 笔 · 操作 ' + ((d.dailyOps || []).length) + ' 条 · ' +
+      ((x.size || 0) / 1024).toFixed(0) + 'KB · ' + esc(x.ver || '') + '</div></div>' +
+      '<button class="btn-sm" data-ats="' + x.ts + '">回滚到此</button></div>';
+  }).join('') : '<div class="empty">还没有快照。改一次数据（建仓 / 加仓 / 记一笔）后就会自动留一份；也可以现在点「立即快照」。</div>';
+  const mask = document.createElement('div');
+  mask.className = 'mask';
+  mask.innerHTML = '<div class="modal" style="max-width:600px">' +
+    '<h3 style="margin:0 0 6px">自动快照（最近 ' + list.length + ' / ' + AUTO_SNAP_MAX + ' 份）</h3>' +
+    '<div class="dim" style="font-size:12px;margin-bottom:8px">数据一变更就自动留一份，只覆盖本机、不动云端。误删标的、误点「恢复初始数据」、拉错云端后都从这里回滚。</div>' +
+    '<div style="max-height:58vh;overflow:auto">' + items + '</div>' +
+    '<div class="mf"></div></div>';
+  document.body.appendChild(mask);
+  const mf = mask.querySelector('.mf');
+  const mk = (label, cls, fn) => {
+    const b = document.createElement('button');
+    b.textContent = label; if (cls) b.className = cls;
+    b.onclick = fn; mf.appendChild(b);
+  };
+  mk('立即快照', 'btn-sm', () => {
+    const rec = autoSnapshot('手动', true);
+    toast(rec ? '已留存一份快照' : '快照失败（可能本地存储已满）', rec ? 'ok' : 'warn');
+    mask.remove(); if (rec) openAutoSnapDialog();
+  });
+  mk('关闭', 'btn-primary', () => mask.remove());
+  mask.addEventListener('mousedown', e => { if (e.target === mask) mask.remove(); });
+  mask.querySelectorAll('[data-ats]').forEach(b => {
+    b.onclick = async () => {
+      const ts = Number(b.dataset.ats);
+      const ok = await restoreAutoSnap(ts);
+      if (ok) mask.remove();
+    };
+  });
+}
+function bindAutoSnapUI(){
+  const now = $('#btnAutoSnapNow');
+  if (now && !now.dataset.bound){
+    now.dataset.bound = '1';
+    now.onclick = () => {
+      const rec = autoSnapshot('手动', true);
+      toast(rec ? '已留存一份快照（' + state.holdings.length + ' 个标的）' : '快照失败：本地存储可能已满，先清理旧快照', rec ? 'ok' : 'warn');
+      renderAutoSnapRow();
+    };
+  }
+  const hist = $('#btnAutoSnapHist');
+  if (hist && !hist.dataset.bound){ hist.dataset.bound = '1'; hist.onclick = () => openAutoSnapDialog(); }
+  const clr = $('#btnAutoSnapClear');
+  if (clr && !clr.dataset.bound){
+    clr.dataset.bound = '1';
+    clr.onclick = async () => {
+      const s = autoSnapStat();
+      if (!s.n){ toast('没有可清理的快照', 'info'); return; }
+      const ok = await confirmBox('清空全部自动快照？',
+        '将删除 <b>' + s.n + '</b> 份快照（占用 ' + (s.bytes / 1024).toFixed(0) + 'KB）。<br>' +
+        '只清快照，<b>当前持仓与交易数据完全不受影响</b>。', '确认清空');
+      if (!ok) return;
+      saveDirect('autosnap', []);
+      renderAutoSnapRow();
+      toast('自动快照已清空', 'ok');
+    };
+  }
+  const ev = $('#btnErrView');
+  if (ev && !ev.dataset.bound){ ev.dataset.bound = '1'; ev.onclick = () => openErrLogDialog(); }
+  const ec = $('#btnErrClear');
+  if (ec && !ec.dataset.bound){
+    ec.dataset.bound = '1';
+    ec.onclick = () => {
+      if (!errLogRead().length){ toast('没有异常记录', 'info'); return; }
+      if (!confirm('清空全部运行异常记录？（只清日志，不动持仓数据）')) return;
+      errLogClear(); toast('异常记录已清空', 'ok');
+    };
+  }
+  const chip = document.getElementById('errChip');
+  if (chip && !chip.dataset.bound){ chip.dataset.bound = '1'; chip.onclick = () => openErrLogDialog(); }
+}
+/* 启动自检：白屏 / 空数据的兜底告警（不是抛错，而是「渲染出来的东西不对」）
+   硬伤（容器缺失 / KPI 没渲染）→ 记一条 boot 异常 + 顶部红条；
+   软提示（持仓为 0）→ 只顶部灰条提示可回滚，不算异常。*/
+function bootHealthCheck(){
+  const hard = [], soft = [];
+  try {
+    const cards = document.getElementById('cards');
+    if (!cards) hard.push('总览 KPI 容器缺失');
+    else if (!cards.querySelector('.card, .kpi')) hard.push('总览 KPI 卡片未渲染');
+    if (!document.getElementById('holdTable')) hard.push('持仓表容器缺失');
+    if (!document.getElementById('liveGrid')) hard.push('实时行情容器缺失');
+    if (!(state.holdings || []).length) soft.push('本机持仓为 0 条');
+  } catch (e) { hard.push('自检本身异常：' + e.message); }
+  return { hard, soft };
+}
+function bootAlert(){
+  const r = bootHealthCheck();
+  if (r.hard.length){
+    logRuntimeError('boot', '启动自检未通过：' + r.hard.join('；'), 'hard=' + JSON.stringify(r.hard) + ' soft=' + JSON.stringify(r.soft));
+  }
+  const el = document.getElementById('bootWarn');
+  if (!el) return r;
+  const all = r.hard.concat(r.soft);
+  if (!all.length){ el.style.display = 'none'; return r; }
+  el.style.display = '';
+  el.innerHTML = (r.hard.length ? '⛔ <b>启动异常</b>：' : 'ℹ️ <b>启动提示</b>：') +
+    esc(all.join('；')) +
+    '。可到「设置 → 自动快照 → 快照历史」回滚最近一份，或点顶栏「⚠ 异常」看详情。' +
+    (r.hard.length ? '（功能若不可用，请截图此条反馈）' : '');
+  return r;
+}
+
 /* 清仓结算单导出（CSV，带 BOM 便于 Excel 打开中文）
    与页面表格一致：含「从腾讯文档同步」的外部清仓数据 */
 function exportSettlementCSV(){
@@ -11294,6 +11759,10 @@ function init(){
   try { bindCreedEditor(); renderCreedRules(); } catch(e){}
   /* v68.42.1.004：A1 心法合规裁判 + A2 持仓体检日报（手动触发，幂等绑定） */
   try { bindAiPanels(); } catch(e){}
+  /* v68.42.1.017：自动快照（设置页三个按钮）+ 运行异常（顶栏徽章 / 设置页行），绑定幂等 */
+  try { bindAutoSnapUI(); } catch(e){}
+  try { renderAutoSnapRow(); } catch(e){}
+  try { renderErrChip(); renderErrRow(); } catch(e){}
   /* 行业自动识别（A股全栈数据技能：东财申万行业/基金主题词）：仅填充空行业字段，非破坏性；依赖网络，失败静默 */
   /* 1BK_V68.13.3：先应用离线精准行业表（零请求），再在线兜底 */
   try { applyIndustryMap(); } catch(e){}
@@ -11404,6 +11873,10 @@ function init(){
      v68.42.1.016：延迟 1.8s 启动，让 218KB SDK 与云端往返都不占首屏关键路径；
      云同步本身是全手动，晚一点连不影响任何本地操作。 */
   setTimeout(() => { try { cloudInit(); } catch(e){} }, 1800);
+  /* v68.42.1.017 收尾：①首发留一份基线快照（指纹去重，与已有相同则跳过）
+     ②启动自检 —— 容器缺失 / KPI 没渲染 / 持仓为 0 都在总览顶部直说，并记入异常日志 */
+  try { autoSnapshot('启动'); } catch(e){}
+  try { bootAlert(); } catch(e){}
 }
 /* ================================================================
    腾讯文档「养鹅Ⅱ6813」—— 唯一数据源（2026-08-08 起生效）
@@ -12597,8 +13070,29 @@ function refreshCloudRowUI(){
 
 /* 页面启动入口（放在文件最末尾：cloud 是后置 const，必须在全部定义之后执行，
    否则 init 内引用 cloud 会 TDZ 崩溃 —— 此前导致云端永不自动连接、
-   新设备种子自动载入失败两个隐蔽 bug） */
-init();
+   新设备种子自动载入失败两个隐蔽 bug）
+   v68.42.1.017：包一层 try/catch —— 启动直接抛错时（白屏）不再毫无痕迹：
+   记一条 boot 异常 + 顶栏亮红徽章 + 顶部红条直接告诉人怎么办。 */
+(function boot(){
+  try {
+    init();
+  } catch (e) {
+    try {
+      logRuntimeError('boot', '启动失败：' + ((e && e.message) || e), (e && e.stack) || '');
+    } catch (_) {}
+    try {
+      const el = document.getElementById('bootWarn');
+      if (el){
+        el.style.display = '';
+        el.innerHTML = '⛔ <b>启动失败</b>：' + esc((e && e.message) || String(e)) +
+          '。可先到「设置 → 自动快照 → 快照历史」回滚最近一份；顶栏「⚠ 异常」有完整报错。';
+      }
+    } catch (_) {}
+    try { console.error('[启动失败]', e); } catch (_) {}
+  } finally {
+    try { renderErrChip(); } catch (_) {}
+  }
+})();
 </script>
 </body>
 </html>
