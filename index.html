@@ -1251,7 +1251,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.004<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.005<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1681,7 +1681,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.004 · 2026-12-07 21:44 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.005 · 2026-12-08 11:31 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1699,8 +1699,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
                 <button class="btn-sm" id="btnCloudHist" title="云端保留最近 5 份历史快照，可查看并回滚到任意一份">云端历史</button>
                 <button class="btn-sm" id="btnCloudSql" title="复制建表 SQL，在 Supabase SQL Editor 里执行一次">建表 SQL</button>
               </div></div>
-            <div class="setting-row"><div><div class="t">财报 AI 解读（DeepSeek）</div><div class="d" id="aiCfgDesc">基于财报真实数据做 L1 数据解读 + L2 结构化推断（优势/隐患/估值/结论）· Key 仅存本机浏览器</div></div>
-              <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn-sm" id="btnAiCfg" title="设置 DeepSeek API Key 与模型">AI 设置</button><button class="btn-sm" id="btnAiTest" title="用当前 Key 测试接口连通性">测试连接</button></div></div>
+            <div class="setting-row"><div><div class="t">财报 AI 解读（ModelScope / DeepSeek 双通道）</div><div class="d" id="aiCfgDesc">尚未配置 Key · 点「AI 设置」粘贴 Key，再按「保存并测试」· Key 仅存本机浏览器（换域名需重填）</div></div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn-sm" id="btnAiCfg" title="设置 ModelScope / DeepSeek API Key 与模型">AI 设置</button><button class="btn-sm" id="btnAiTest" title="用已保存的 Key 测试接口连通性（主选通道没填 Key 时自动测另一侧）">测试连接</button></div></div>
             <div class="setting-row"><div><div class="t">访问密码</div><div class="d" id="pwdRowDesc">未设置 — 任何设备打开页面即可访问</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnPwdSet" title="新设备打开页面需输入密码；已授权设备自动放行">设置 / 修改密码</button></div></div>
             <details class="about-box" id="aboutBox">
@@ -1745,8 +1745,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.42.1.004';
-const APP_BUILD   = '2026-12-07 21:44';
+const APP_VERSION = '1BK_V68.42.1.005';
+const APP_BUILD   = '2026-12-08 11:31';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -1857,11 +1857,14 @@ function initNav(){
   /* v68.41：财报 AI 解读设置 / 测试连接 */
   $('#btnAiCfg') && ($('#btnAiCfg').onclick = openAIConfig);
   $('#btnAiTest') && ($('#btnAiTest').onclick = async () => {
-    toast('正在测试 DeepSeek 连接…', 'info');
+    const cfg = finAIConfig();
+    const hasKey = !!(cfg.keys && (String(cfg.keys.modelscope || '').trim() || String(cfg.keys.deepseek || '').trim()));
+    if (!hasKey){ toast('还没保存任何 Key——请点「AI 设置」粘贴 Key 后按「保存并测试」', 'warn'); return; }
+    toast('正在测试 AI 连接…', 'info');
     try {
-      const cfg = finAIConfig();
-      const txt = await callAI({ sys:'你是测试助手', user:'只回复两个字：正常' }, cfg.provider);
-      toast('DeepSeek 连接正常：' + String(txt).trim().slice(0, 20), 'ok');
+      const r = await testAIConnection();
+      toast(r.providerLabel + ' 连接正常：' + r.text.slice(0, 20) +
+        (r.fallback ? '（主选通道未填 Key，已改用备用通道）' : ''), 'ok');
     } catch(e){ toast('连接失败：' + e.message, 'err'); }
   });
   $('#btnCloudCfg') && ($('#btnCloudCfg').onclick = () => { openCloudConfig().catch(e => toast('配置失败：' + e.message, 'err')); });
@@ -6193,6 +6196,33 @@ function modelHintText(prov, m){
   const h = (MODEL_HINTS[prov] || {})[m];
   return h ? h.hint : '';
 }
+/* v68.42.1.005：Key 保存状态条 —— 让用户一眼确认「到底存上了没」，不再靠猜 */
+function aiKeyStateHTML(c){
+  const one = p => {
+    const v = String((c && c.keys && c.keys[p]) || '').trim();
+    const nm = p === 'modelscope' ? 'ModelScope' : 'DeepSeek';
+    const pre = p === 'modelscope' ? 'ms-' : 'sk-';
+    if (!v) return '<span style="color:var(--muted)">✗ ' + nm + ' Key 未填</span>';
+    const tip = v.indexOf(pre) === 0 ? '' : '（一般以 ' + pre + ' 开头，请确认没粘错）';
+    return '<span style="color:var(--accent)">✓ ' + nm + ' Key 已保存 · ' + v.length + ' 位' + tip + '</span>';
+  };
+  return one('modelscope') + '<br>' + one('deepseek');
+}
+/* 设置页那行的状态文案：一眼看出到底配没配 */
+function refreshAiCfgDesc(){
+  const el = document.getElementById('aiCfgDesc'); if (!el) return;
+  const c = finAIConfig();
+  const ms = !!(c.keys && String(c.keys.modelscope || '').trim());
+  const ds = !!(c.keys && String(c.keys.deepseek || '').trim());
+  if (!ms && !ds){
+    el.textContent = '尚未配置 Key · 点「AI 设置」粘贴 Key，再按「保存并测试」· Key 仅存本机浏览器（换域名需重填）';
+    return;
+  }
+  const primary = c.provider === 'modelscope' ? 'ModelScope' : 'DeepSeek';
+  const usable = c.provider === 'modelscope' ? ms : ds;
+  el.textContent = '已配置：' + [ms ? 'ModelScope' : '', ds ? 'DeepSeek' : ''].filter(Boolean).join(' + ') +
+    ' · 主力 ' + primary + (usable ? '' : '（该通道未填 Key，自动走备用）') + ' · AI 只解读真实数据';
+}
 /* 设置页：DeepSeek AI 配置弹窗（key 仅存本机 settings，随备份/云同步） */
 function openAIConfig(){
   const cfg = finAIConfig();
@@ -6211,6 +6241,7 @@ function openAIConfig(){
   mask.innerHTML = '<div class="modal" style="max-width:560px">' +
     '<h3>财报 AI 解读 · 双通道设置</h3>' +
     '<div class="fin-note" style="margin:0 0 12px">AI 只解读财报面板已抓取的真实数据（东财 F10 等），不新增任何数字。<b>ModelScope = 免费主力</b>（每日 250 魔粒；需绑定阿里云实名），<b>DeepSeek = 备用</b>（主力失败自动切换）。Key 仅存本机浏览器，随 JSON 备份 / 手动云同步；请勿把含 Key 的备份发到公开渠道。</div>' +
+    '<div class="fin-note" id="aiCfgState" style="margin:0 0 12px;line-height:1.9">' + aiKeyStateHTML(cfg) + '</div>' +
     '<div class="field" style="margin-bottom:10px"><label class="fl">主力通道</label>' +
       '<select id="aiProvider" style="width:100%;padding:8px 10px">' +
         provOpt('modelscope','ModelScope 魔搭（免费主力，推荐）') + provOpt('deepseek','DeepSeek（备用，付费）') +
@@ -6229,8 +6260,10 @@ function openAIConfig(){
         cfg.models.deepseek.map(m => modelOpt('deepseek', m)).join('') +
       '</select>' +
       '<div class="fin-note" id="aiHintDs" style="margin:8px 0 0;font-size:11px">' + esc(modelHintText('deepseek', cfg.modelSel.deepseek)) + '</div></div>' +
+    '<div class="fin-note" id="aiCfgTestOut" style="display:none;margin:0 0 10px"></div>' +
     '<div class="mf"><button class="btn-sm" id="aiCfgCancel">取消</button>' +
-      '<button class="btn-primary btn-sm" id="aiCfgSave">保存</button></div></div>';
+      '<button class="btn-sm" id="aiCfgSave">仅保存</button>' +
+      '<button class="btn-primary btn-sm" id="aiCfgSaveTest">保存并测试</button></div></div>';
   document.body.appendChild(mask);
   const close = () => mask.remove();
   mask.querySelector('#aiCfgCancel').onclick = close;
@@ -6243,7 +6276,8 @@ function openAIConfig(){
   };
   bindHint('aiModelMs', 'aiHintMs', 'modelscope');
   bindHint('aiModelDs', 'aiHintDs', 'deepseek');
-  mask.querySelector('#aiCfgSave').onclick = () => {
+  /* v68.42.1.005：保存抽成公共函数，「仅保存」与「保存并测试」共用同一套写入逻辑 */
+  const doSave = () => {
     const provider = mask.querySelector('#aiProvider').value;
     const keyMs = (mask.querySelector('#aiKeyMs').value || '').trim();
     const keyDs = (mask.querySelector('#aiKeyDs').value || '').trim();
@@ -6255,10 +6289,36 @@ function openAIConfig(){
       modelSel:{ modelscope:modelMs, deepseek:modelDs }
     });
     persist.settings();
-    const desc = document.getElementById('aiCfgDesc');
-    if (desc) desc.textContent = '主力：' + (provider === 'modelscope' ? 'ModelScope 免费' : 'DeepSeek') + ' · 备用：' +
-      (provider === 'modelscope' ? 'DeepSeek' : 'ModelScope') + ' · 主备自动降级 · AI 只解读真实数据';
-    close(); toast('AI 双通道配置已保存', 'ok');
+    refreshAiCfgDesc();
+    /* 状态条即时刷新：点完就能看见「已保存 · N 位」 */
+    const st = mask.querySelector('#aiCfgState');
+    if (st) st.innerHTML = aiKeyStateHTML(finAIConfig());
+    return { provider, keyMs, keyDs };
+  };
+  mask.querySelector('#aiCfgSave').onclick = () => {
+    const f = doSave();
+    close();
+    toast(f.keyMs || f.keyDs ? 'AI 双通道配置已保存' : '已保存（两个 Key 都为空，AI 功能暂不可用）', f.keyMs || f.keyDs ? 'ok' : 'warn');
+  };
+  mask.querySelector('#aiCfgSaveTest').onclick = async () => {
+    const btn = mask.querySelector('#aiCfgSaveTest'), out = mask.querySelector('#aiCfgTestOut');
+    const f = doSave();
+    out.style.display = 'block';
+    if (!f.keyMs && !f.keyDs){
+      out.innerHTML = '<b style="color:var(--down)">两个通道都还没填 Key</b>：请在上述输入框粘贴至少一个 Key（ModelScope 以 ms- 开头，DeepSeek 以 sk- 开头），再点「保存并测试」。';
+      return;
+    }
+    btn.disabled = true; const old = btn.textContent; btn.textContent = '测试中…';
+    out.innerHTML = '<span class="spin"></span> 已保存，正在测试连接（约 5-20 秒）…';
+    try {
+      const r = await testAIConnection();
+      out.innerHTML = '<b style="color:var(--accent)">✓ 连接正常</b>：' + esc(r.providerLabel) + ' 返回「' + esc(r.text.slice(0, 20)) + '」' +
+        (r.fallback ? '<br><span style="color:var(--muted)">注意：主选通道的 Key 未填，本次测的是备用通道 ' + esc(r.providerLabel) + '。</span>' : '');
+      toast('连接正常（' + r.providerLabel + '）', 'ok');
+    } catch(e){
+      out.innerHTML = '<b style="color:var(--down)">✗ 连接失败</b>：' + esc(e.message) +
+        '<br><span style="color:var(--muted)">常见原因：Key 粘错/带空格、Key 已失效、额度用尽、网络被拦截。</span>';
+    } finally { btn.disabled = false; btn.textContent = old; }
   };
 }
 
@@ -6349,6 +6409,24 @@ async function aiCallWithFallback(prompt){
 }
 /* 兼容别名（保留旧名供测试/外部调用） */
 async function callDeepSeek(prompt){ return await aiCallWithFallback(prompt); }
+
+/* v68.42.1.005：智能测试连接 —— 优先测主选通道；主选通道没填 Key 就测另一侧并标记，
+   解决「明明粘贴了 DeepSeek Key，却因为主力是 ModelScope 被报未配置」的误解 */
+async function testAIConnection(){
+  const cfg = finAIConfig();
+  const has = p => !!(cfg.keys && cfg.keys[p] && String(cfg.keys[p]).trim());
+  const primary = cfg.provider || 'modelscope';
+  const backup = primary === 'modelscope' ? 'deepseek' : 'modelscope';
+  const label = p => p === 'modelscope' ? 'ModelScope' : 'DeepSeek';
+  let target = primary, fallback = false;
+  if (!has(primary)){
+    if (has(backup)){ target = backup; fallback = true; }
+    else throw new Error('两个通道都没填 Key：请先粘贴 ModelScope（ms- 开头）或 DeepSeek（sk- 开头）Key 并保存');
+  }
+  const modelId = (cfg.modelSel && cfg.modelSel[target]) || cfg.model || '';
+  const txt = await callAI({ sys:'你是测试助手', user:'只回复两个字：正常' }, target);
+  return { provider: target, providerLabel: label(target), model: modelId, fallback, text: String(txt == null ? '' : txt).trim() };
+}
 
 /* 极简 Markdown → HTML（只处理标题段/列表/粗体/换行，防注入先 esc）
    srcLabel 可选：自定义底部数据来源声明（A1/A2 面板用），不传则用财报默认文案 */
@@ -6559,6 +6637,8 @@ function runAiPanel(opt){
 function bindAiPanels(){
   if (window.__aiPanelsBound) return;
   window.__aiPanelsBound = true;
+  /* 设置页 AI 状态文案（已配置 / 未配置）随页面打开即刷新 */
+  try { refreshAiCfgDesc(); } catch(e){}
   /* A1 心法合规裁判 */
   runAiPanel({
     bodyId: 'creedAiBody', btnId: 'btnCreedAi',
