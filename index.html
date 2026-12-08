@@ -991,6 +991,10 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
 @media (prefers-reduced-motion: reduce){.sk-line{animation:none}.sk-title::before{animation:none}}
 </style>
 <script src="https://beacon.cdn.qq.com/sdk/4.5.9/beacon_web.min.js"></script>
+<!-- v68.42.1.013：ECharts（unpkg 国内可达；jsdelivr 实测不可达）。加载失败/超时自动降级回手写 SVG，不影响任何既有功能 -->
+<script src="https://unpkg.com/echarts@5.5.1/dist/echarts.min.js" defer
+        onload="window.__ecReady=1;try{window.__ecUpgrade&&window.__ecUpgrade()}catch(e){}"
+        onerror="window.__ecErr=1"></script>
 <script>
 (function(){
   try{
@@ -1229,7 +1233,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
       <div class="topbar-in">
         <div class="tb-brand" id="tbBrand" role="button" tabindex="0" title="回到总览"><span class="dot"></span><span>养鹅怡情<small>PORTFOLIO</small></span><span class="motto">弱水三千，只取一瓢</span></div>
         <div class="page-title-current" id="pageTitleCurrent">总览</div>
-        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.012<span class="ver-deploy-tag">双端部署</span></span>
+        <span class="ver-chip" id="verChip" title="当前构建版本 · 点击查看详情">1BK_V68.42.1.013<span class="ver-deploy-tag">双端部署</span></span>
         <div class="spacer"></div>
         <div class="tb-actions">
           <span id="cloudStatus" class="status" style="font-size:11px;display:none" title="云端数据库同步状态；未配置时自动使用本地存储"></span>
@@ -1367,6 +1371,9 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
           #page-trades .seg button{border:0;background:transparent;color:var(--txt-2);padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:5px}
           #page-trades .seg button.on{background:var(--accent);color:#fff}
           #page-trades .seg button .n{font-size:11px;opacity:.72}
+          #page-trades .stats-chart{margin:0 14px 12px;padding:10px 12px 4px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px}
+          #page-trades .stats-chart-h{font-size:12px;color:var(--text);margin-bottom:4px;display:flex;align-items:baseline;gap:8px}
+          #page-trades .stats-chart-h span{font-size:11px;color:var(--muted);font-weight:400}
         </style>
         <div class="deal-tabs">
           <div class="seg" id="dealTabs">
@@ -1389,6 +1396,10 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <span style="flex:1"></span>
             <button class="btn-sm" id="btnExportStats" title="导出交易统计 CSV">导出 CSV</button>
             <button class="btn-sm" id="btnExportMonthly" title="按月汇总买入/卖出/分红/配股/手续费/已实现盈亏/净现金流，导出 CSV（报税·对账）">月度账单</button>
+          </div>
+          <div class="stats-chart" id="statsChartWrap" style="display:none">
+            <div class="stats-chart-h">月度资金流<span>买入 / 卖出 / 净流入（万元）</span></div>
+            <div id="statsMonthChart" style="width:100%;height:196px"></div>
           </div>
           <div class="panel-body tight"><div class="table-wrap" id="statsTable"></div></div>
         </div>
@@ -1691,7 +1702,7 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
             <div class="hint" id="storageWarn" style="display:none;margin-top:4px"></div>
             <div class="setting-row"><div><div class="t">行情自检</div><div class="d">检查行情源连通性与标的代码识别</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnDiag2">运行自检</button></div></div>
-            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.012 · 2026-12-08 15:02 · 构建时自动更新</div></div>
+            <div class="setting-row"><div><div class="t">版本信息</div><div class="d" id="verInfo">1BK_V68.42.1.013 · 2026-12-08 15:10 · 构建时自动更新</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-sm" id="btnVerCopy" title="复制版本号">复制</button></div></div>
             <div class="setting-row"><div><div class="t">恢复初始数据</div><div class="d">清空全部手动录入，恢复到内嵌初始快照（2026-08-08 腾讯文档最后导出；日常数据请在页面录入）</div></div>
               <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-warn btn-sm" id="btnImportYangE2">恢复</button></div></div>
@@ -1777,8 +1788,8 @@ input,select,textarea,.card .v,.mc-price,.cal-p,.cs-v,th[data-sort]{ font-varian
  * ========================================================================= */
 /* 版本标识（构建脚本 _bump_version.py 自动递增）：
    每次发布前运行脚本自动 +1 并更新时间戳，改完代码无需手动维护。 */
-const APP_VERSION = '1BK_V68.42.1.012';
-const APP_BUILD   = '2026-12-08 15:02';
+const APP_VERSION = '1BK_V68.42.1.013';
+const APP_BUILD   = '2026-12-08 15:10';
 const CONFIG = {
   storagePrefix : 'pm_',                 // localStorage 键前缀
   defaultRefreshSec : 15,                // 默认自动刷新间隔（秒）
@@ -1842,7 +1853,8 @@ function switchPage(page){
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
   document.querySelectorAll('.bn').forEach(n => n.classList.toggle('active', n.dataset.page === page));
   if (page === 'monitor'){ try { renderMarketLive(true); } catch(e){} }
-  if (page === 'trades'){ try { initDealTabs(); updateDealCounts(); } catch(e){} }   /* v68.42.1.012：交易页视图绑定 + 条数 */
+  if (page === 'trades'){ try { initDealTabs(); updateDealCounts(); if (typeof renderStatsChart === 'function') renderStatsChart(); } catch(e){} }   /* 交易页视图绑定 + 条数 + 月度图表 */
+  if (page === 'position'){ setTimeout(() => { try { if (ecReady() && typeof renderPosition === 'function') renderPosition(); else ecResizeAll(); } catch(e){} }, 60); }   /* v68.42.1.013：页面可见后把环形图升级为 ECharts（首屏 renderAll 时容器宽 0，只能走 SVG） */
   if (page === 'settings'){ try { warnStorageCapacity(); } catch(e){} }   /* 1BK_V68.13.1.009：切到设置页刷新容量预警 */
   /* v68.40：切到心法页即时渲染可编辑总纲 + 绑定编辑器（不等 2 秒 tick） */
   if (page === 'creed'){
@@ -1988,6 +2000,102 @@ function csvCell(v){ const s = String(v == null ? '' : v); return /[",\r\n]/.tes
 
 function n2(v){ return (!isFinite(v) || v === null) ? '—' : (v<0?'-':'') + Math.abs(v).toFixed(3).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function money(v){ return (!isFinite(v) || v === null) ? '—' : CONFIG.currency + n2(v); }
+
+function renderStatsChart(){
+  const host = document.getElementById('statsMonthChart');
+  const wrap = document.getElementById('statsChartWrap');
+  if (!host || !wrap) return;
+  const months = monthlyAgg();
+  const keys = Object.keys(months).sort();
+  if (!keys.length || !ecReady() || !host.clientWidth){ wrap.style.display = 'none'; return; }
+  wrap.style.display = '';
+  const use = keys.slice(-18);                       /* 最近 18 个月，避免柱子挤成一片 */
+  const peak = Math.max.apply(null, use.map(m => Math.max(months[m].buy, months[m].sell)).concat([1]));
+  const unit = peak >= 10000 ? 10000 : 1;
+  const unitName = unit === 10000 ? '万元' : '元';
+  const hv = m => m;
+  const buy  = use.map(m => +(months[m].buy / unit).toFixed(2));
+  const sell = use.map(m => +(months[m].sell / unit).toFixed(2));
+  const net  = use.map(m => +((months[m].sell + months[m].div - months[m].buy - months[m].rights) / unit).toFixed(2));
+  const th = ecTheme();
+  const head = wrap.querySelector('.stats-chart-h span');
+  if (head) head.textContent = '买入 / 卖出 / 净流入（' + unitName + '）';
+  ecRender('statsMonthChart', {
+    backgroundColor: 'transparent',
+    animationDuration: 520,
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      backgroundColor: th.panel, borderColor: th.line, borderWidth: 1,
+      textStyle: { color: th.text, fontSize: 12 },
+      formatter: ps => {
+        const i = ps[0].dataIndex, b = months[use[i]] || {};
+        const n = (b.sell || 0) + (b.div || 0) - (b.buy || 0) - (b.rights || 0);
+        return esc(use[i]) + '<br/>' +
+          '买入 ' + money(b.buy) + '<br/>' +
+          '卖出 ' + money(b.sell) + '<br/>' +
+          '分红 ' + money(b.div) + '<br/>' +
+          '净现金流 <b>' + money(n) + '</b>';
+      }
+    },
+    legend: {
+      data: ['买入', '卖出', '净流入'], bottom: 0,
+      itemWidth: 11, itemHeight: 8, itemGap: 14,
+      textStyle: { fontSize: 11, color: th.muted }
+    },
+    grid: { left: 6, right: 10, top: 14, bottom: 30, containLabel: true },
+    xAxis: {
+      type: 'category', data: use,
+      axisLine: { lineStyle: { color: th.line } },
+      axisTick: { show: false },
+      axisLabel: { fontSize: 10, color: th.muted, formatter: v => String(v).slice(2) }
+    },
+    yAxis: {
+      type: 'value',
+      splitLine: { lineStyle: { color: th.line, type: 'dashed' } },
+      axisLabel: { fontSize: 10, color: th.muted }
+    },
+    series: [
+      { name: '买入', type: 'bar', data: buy, barMaxWidth: 13, barGap: '12%',
+        itemStyle: { color: '#e2604f', borderRadius: [3, 3, 0, 0] } },
+      { name: '卖出', type: 'bar', data: sell, barMaxWidth: 13,
+        itemStyle: { color: '#3f9c74', borderRadius: [3, 3, 0, 0] } },
+      { name: '净流入', type: 'line', data: net, smooth: true, symbol: 'circle', symbolSize: 5,
+        lineStyle: { width: 2, color: '#c9882e' }, itemStyle: { color: '#c9882e' } }
+    ]
+  });
+}
+
+
+  /* 月度账单：按月聚合买入含费 / 卖出净回收 / 分红收入 / 配股缴款 / 手续费 / 已实现盈亏 / 净现金流，导出 CSV（报税·对账） */
+function monthlyAgg(){
+  /* 按月汇总交易资金流（CSV 月度账单与月度图表共用，避免两套算法对不上） */
+  const months = {};   // key=YYYY-MM
+  (state.holdings || []).forEach(h => {
+    const c = calcHolding(h);
+    (c.rows || []).forEach(t => {
+      const m = String(t.date || '').slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(m)) return;
+      const b = months[m] || (months[m] = { buy: 0, sell: 0, div: 0, rights: 0, fee: 0, realized: 0 });
+      const fee = Number(t.fee) || 0;
+      b.fee += fee;
+      if (t.dividend){
+        b.div += Math.abs(Number(t.amount) || 0);                 // 分红为资金流入
+      } else if (t.withdraw){
+        /* 撤单：无资金影响 */
+      } else if (t.kind === 'rights'){
+        b.rights += Number(t.price) * Number(t.shares) + fee;      // 配股缴款支出
+      } else if (t.side === 'buy'){
+        b.buy += Number(t.price) * Number(t.shares) + fee;
+      } else if (t.side === 'sell'){
+        b.sell += Number(t.price) * Number(t.shares) - fee;
+        if (t.pnl != null) b.realized += t.pnl;
+      }
+    });
+  });
+  return months;
+}
+
 function sign2(v){ if(!isFinite(v)) return '—'; return (v>0?'+':'') + n2(v); }
 function pct2(v){ if(!isFinite(v)) return '—'; return (v>0?'+':'') + v.toFixed(3) + '%'; }
 function shr(v){ if(!isFinite(v)) return '—'; return Number.isInteger(v) ? v.toLocaleString('en-US') : v.toFixed(2); }
@@ -7173,7 +7281,10 @@ function initDealTabs(){
   const redraw = k => {
     try {
       if (k === 'trades' && typeof renderTrades === 'function') renderTrades();
-      else if (k === 'stats' && typeof renderStats === 'function') renderStats();
+      else if (k === 'stats'){
+        if (typeof renderStats === 'function') renderStats();
+        if (typeof renderStatsChart === 'function') renderStatsChart();   /* v68.42.1.013 */
+      }
       else if (k === 'settle' && typeof renderSettlement === 'function') renderSettlement();
     } catch(e){}
   };
@@ -8283,6 +8394,65 @@ function renderPosition(){
    投资风格判定（集中度 × 仓位水平 × 交易活跃度 × 类型）× 具体可执行建议。
    全部按「持仓成本」口径（与仓位管理表一致）。 */
 const POS_PALETTE = ['#3b82f6', '#f59e0b', '#10b981', '#8b5cf6', '#06b6d4', '#ef4444', '#f97316', '#ec4899', '#64748b'];
+/* ===== ECharts 基础设施（v68.42.1.013）=====
+   设计原则：ECharts 只做「增强」，不做「依赖」。
+   库未加载 / 加载失败 / 容器不可见 → 一律回退手写 SVG，功能一样不缺。 */
+const _ecInst = {};
+function ecReady(){ return !!(window.echarts && window.echarts.init); }
+function ecHostVisible(host){ return !!host && host.clientWidth > 0 && host.clientHeight > 0; }
+function ecRender(hostId, option){
+  if (!ecReady()) return false;
+  const host = document.getElementById(hostId);
+  if (!host) return false;
+  if (!ecHostVisible(host)) return false;      /* 隐藏容器不 init：画成 0 尺寸会出空白 */
+  try {
+    let inst = _ecInst[hostId];
+    if (inst && inst.getDom() !== host){ try { inst.dispose(); } catch(e){} inst = null; delete _ecInst[hostId]; }
+    if (!inst){ inst = window.echarts.init(host, null, { renderer: 'canvas' }); _ecInst[hostId] = inst; }
+    inst.setOption(option, true);
+    return true;
+  } catch(e){ return false; }
+}
+function ecResizeAll(){
+  Object.keys(_ecInst).forEach(k => {
+    try { const i = _ecInst[k]; if (i && ecHostVisible(i.getDom())) i.resize(); } catch(e){}
+  });
+}
+function ecDispose(hostId){
+  const i = _ecInst[hostId];
+  if (i){ try { i.dispose(); } catch(e){} delete _ecInst[hostId]; }
+}
+/* 主题色从 CSS 变量读，主题切换后重绘即跟随 */
+function ecTheme(){
+  let cs;
+  try { cs = getComputedStyle(document.documentElement); } catch(e){ return { text:'#1f2937', muted:'#6b7280', line:'#e5e7eb', panel:'#ffffff' }; }
+  const v = (n, d) => { const x = (cs.getPropertyValue(n) || '').trim(); return x || d; };
+  return {
+    text:  v('--text',  v('--txt', '#1f2937')),
+    muted: v('--muted', v('--txt-2', '#6b7280')),
+    line:  v('--line',  v('--line-2', '#e5e7eb')),
+    panel: v('--panel', v('--panel-2', '#ffffff'))
+  };
+}
+/* 窗口尺寸变化 / 旋转 iPad 时重算（防抖 160ms） */
+let _ecResizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(_ecResizeTimer);
+  _ecResizeTimer = setTimeout(() => { try { ecResizeAll(); } catch(e){} }, 160);
+});
+/* ECharts 加载完成回调：把当前可见页的图表从 SVG 升级成 canvas 交互版 */
+window.__ecUpgrade = function(){
+  try {
+    const active = document.querySelector('.page.active');
+    const pid = active ? active.id : '';
+    if (pid === 'page-position' && typeof renderPosition === 'function') renderPosition();
+    else if (pid === 'page-trades'){
+      if (typeof renderStats === 'function') renderStats();
+      if (typeof renderStatsChart === 'function') renderStatsChart();
+    }
+  } catch(e){}
+};
+
 function posDonut(items){
   const R = 34, C = 2 * Math.PI * R;
   const total = items.reduce((s, i) => s + i.value, 0) || 1;
@@ -8327,6 +8497,45 @@ function renderDonutCard(rows){
   const otherCost = allocTotal - items.reduce((s, i) => s + i.value, 0);
   if (otherCost > 1) items.push({ label: '其他', value: otherCost, color: '#cbd5e1' });
   const legend = items.map((it, i) => '<span><i style="background:' + it.color + '"></i>' + esc(it.label) + '</span>').join('');
+  const top = items[0], total = items.reduce((a, b) => a + b.value, 0) || 1;
+  const totalTxt = total >= 10000 ? (total / 10000).toFixed(2) + ' 万' : total.toFixed(0);
+  const pctTxt = (top ? top.value / total * 100 : 0).toFixed(2) + '%';
+
+  /* v68.42.1.013：ECharts 优先（带 tooltip / 图例点选 / 描边跟随主题）；不可用时回退手写 SVG */
+  if (ecReady() && body.clientWidth > 0){
+    body.innerHTML = '<div id="posDonutEc" style="width:100%;height:188px"></div>' +
+      '<div class="an-legend">' + legend + '</div>';
+    const th = ecTheme();
+    const ok = ecRender('posDonutEc', {
+      backgroundColor: 'transparent',
+      animationDuration: 460,
+      title: {
+        text: '¥' + totalTxt,
+        subtext: top ? (esc(top.label) + '  ' + pctTxt) : '',
+        left: 'center', top: '41%', textAlign: 'center', itemGap: 4,
+        textStyle: { fontSize: 14, fontWeight: 500, color: th.text },
+        subtextStyle: { fontSize: 11, color: th.muted }
+      },
+      tooltip: {
+        trigger: 'item',
+        backgroundColor: th.panel, borderColor: th.line, borderWidth: 1,
+        textStyle: { color: th.text, fontSize: 12 },
+        formatter: pp => esc(pp.name) + '<br/>' + money(pp.value) + '　<b>' + pp.percent + '%</b>'
+      },
+      series: [{
+        type: 'pie',
+        radius: ['58%', '82%'],
+        center: ['50%', '50%'],
+        avoidLabelOverlap: false,
+        label: { show: false },
+        labelLine: { show: false },
+        itemStyle: { borderColor: th.panel, borderWidth: 1.5 },
+        emphasis: { scale: true, scaleSize: 5, itemStyle: { shadowBlur: 0 } },
+        data: items.map(it => ({ name: it.label, value: +Number(it.value).toFixed(2), itemStyle: { color: it.color } }))
+      }]
+    });
+    if (ok) return;
+  }
   body.innerHTML = posDonut(items) + '<div class="an-legend">' + legend + '</div>';
 }
 function renderPositionAnalysis(rows, agg){
@@ -8916,31 +9125,10 @@ function bind(){
   };
   $('#btnExportMonthly').onclick = () => exportMonthlyBill();
 
-  /* 月度账单：按月聚合买入含费 / 卖出净回收 / 分红收入 / 配股缴款 / 手续费 / 已实现盈亏 / 净现金流，导出 CSV（报税·对账） */
+/* 月度资金流图表（v68.42.1.013）：买入 / 卖出柱 + 净流入折线
+   无 ECharts 时整块隐藏（下方表格照常），不影响任何原有功能 */
   function exportMonthlyBill(){
-    const months = {};   // key=YYYY-MM
-    (state.holdings || []).forEach(h => {
-      const c = calcHolding(h);
-      (c.rows || []).forEach(t => {
-        const m = String(t.date || '').slice(0, 7);
-        if (!/^\d{4}-\d{2}$/.test(m)) return;
-        const b = months[m] || (months[m] = { buy: 0, sell: 0, div: 0, rights: 0, fee: 0, realized: 0 });
-        const fee = Number(t.fee) || 0;
-        b.fee += fee;
-        if (t.dividend){
-          b.div += Math.abs(Number(t.amount) || 0);                 // 分红为资金流入
-        } else if (t.withdraw){
-          /* 撤单：无资金影响 */
-        } else if (t.kind === 'rights'){
-          b.rights += Number(t.price) * Number(t.shares) + fee;      // 配股缴款支出
-        } else if (t.side === 'buy'){
-          b.buy += Number(t.price) * Number(t.shares) + fee;
-        } else if (t.side === 'sell'){
-          b.sell += Number(t.price) * Number(t.shares) - fee;
-          if (t.pnl != null) b.realized += t.pnl;
-        }
-      });
-    });
+    const months = monthlyAgg();   // v68.42.1.013：与月度图表共用同一份汇总
     const keys = Object.keys(months).sort();
     if (!keys.length){ toast('没有交易流水可汇总', 'warn'); return; }
     const header = ['月份', '买入含费', '卖出净回收', '分红收入', '配股缴款', '手续费', '已实现盈亏', '净现金流(流入+)'];
